@@ -88,7 +88,7 @@ services:
       # MicroProfile Config keys (read via @ConfigProperty). Dev values only.
       FAELA_JWT_SECRET_KEY: "REPLACE_WITH_A_REAL_SECRET_KEY_IN_PRODUCTION"
       FAELA_LOCALHOST_IP: "127.0.0.1"
-      FAELA_VERSION: "2026.8.0"
+      FAELA_VERSION: "2026.8.1"
       # This dev stack serves plain HTTP, so cookies must NOT be marked Secure
       # (a Secure cookie is never sent, and a Secure deletion is ignored, over
       # HTTP — login/logout would silently break). Production runs HTTPS and

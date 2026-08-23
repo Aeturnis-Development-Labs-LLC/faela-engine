@@ -35,6 +35,17 @@ sync deliberately:
 
 _Nothing yet._
 
+## [2026.8.1] — 2026-08-23
+
+**Corrective patch to 2026.8.0.** The first publication shipped the two release proof scripts without their
+executable bit, so the public 8a/8c CI jobs failed before either proof began (`Permission denied`). No engine code
+changes; `faela-2026.8.0` stays exactly as published.
+
+### Fixed
+
+- Preserve executable file modes when publishing the public engine tree, and invoke release proof scripts
+  through `bash` so public CI remains portable across source filesystems.
+
 ## [2026.8.0] — 2026-08-22
 
 **The first final release of Faela — and the first one published.** Since rc.3 the architecture crossed a line:
@@ -751,7 +762,8 @@ against a running instance awaits the runnable stack (Milestone 6).
 - The `maven-javadoc-plugin` / PlantUML-taglet plugin declarations that would fail to resolve
   on a clean CI runner.
 
-[Unreleased]: https://github.com/Aeturnis-Development-Labs-LLC/faela-engine/compare/faela-2026.8.0...main
+[Unreleased]: https://github.com/Aeturnis-Development-Labs-LLC/faela-engine/compare/faela-2026.8.1...main
+[2026.8.1]: https://github.com/Aeturnis-Development-Labs-LLC/faela-engine/compare/faela-2026.8.0...faela-2026.8.1
 [2026.8.0]: https://github.com/Aeturnis-Development-Labs-LLC/faela-engine/compare/faela-2026.8.0-rc.3...faela-2026.8.0
 [2026.8.0-rc.3]: https://github.com/Aeturnis-Development-Labs-LLC/faela-engine/compare/faela-2026.8.0-rc.2...faela-2026.8.0-rc.3
 [2026.8.0-rc.2]: https://github.com/Aeturnis-Development-Labs-LLC/faela-engine/compare/faela-2026.8.0-rc.1...faela-2026.8.0-rc.2

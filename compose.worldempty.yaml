@@ -73,7 +73,7 @@ services:
     environment:
       FAELA_JWT_SECRET_KEY: "REPLACE_WITH_A_REAL_SECRET_KEY_IN_PRODUCTION"
       FAELA_LOCALHOST_IP: "127.0.0.1"
-      FAELA_VERSION: "2026.8.0"
+      FAELA_VERSION: "2026.8.1"
       FAELA_COOKIE_SECURE: "false"
       FAELA_ALTERNATIVE_DOCROOT: "/opt/payara/altdocroot"
     ports:

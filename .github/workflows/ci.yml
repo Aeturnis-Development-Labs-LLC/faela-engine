@@ -274,7 +274,7 @@ jobs:
       # Registers an actor through the engine, then exercises look / move / say / get / drop / emote /
       # Behavior dispatch over REST. A foreign world is playable with no engine-code change, or this fails.
       - name: Verify the conformance world is playable
-        run: tools/conformance/verify.sh
+        run: bash tools/conformance/verify.sh
       - name: Dump stack logs on failure
         if: failure()
         run: docker compose -f compose.conformance.yaml logs --no-color
@@ -297,5 +297,6 @@ jobs:
       # then every artifact built from that pruned tree and scanned for Tier-W markers. Inv. 8a (engine purity)
       # is absolute for the pure engine artifacts; faela-web.war is scanned as a MONITORED presentation artifact
       # whose known ledger #4 residue is enumerated (tools/inv8a/ledger-4-residue.txt) and may only shrink.
+      # `bash …` rather than executing the file: a proof must never go red because a checkout lost an exec bit.
       - name: Prove Inv. 8a
-        run: tools/inv8a/prove.sh
+        run: bash tools/inv8a/prove.sh

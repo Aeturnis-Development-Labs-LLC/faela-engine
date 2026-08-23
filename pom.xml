@@ -26,7 +26,7 @@
     <!-- Single source of truth for the project version. A release is a one-line
          change here (see CHANGELOG.md for the CalVer scheme). ${revision} is a
          Maven "CI-friendly" property resolved by the flatten-maven-plugin below. -->
-    <revision>2026.8.0</revision>
+    <revision>2026.8.1</revision>
     <karchan.version>${revision}</karchan.version>
     <maven.compiler.release>25</maven.compiler.release>
     <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
