@@ -52,7 +52,7 @@
     <!-- for testing -->
     <jasson.version>3.0.4</jasson.version>
     <mockito.version>5.23.0</mockito.version>
-    <graaljs.version>25.0.3</graaljs.version>
+    <graaljs.version>25.2.4</graaljs.version>
   </properties>
 
   <build>
