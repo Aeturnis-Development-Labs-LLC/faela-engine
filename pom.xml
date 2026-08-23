@@ -50,7 +50,7 @@
     <findbugs.version>3.0.2</findbugs.version>
 
     <!-- for testing -->
-    <jasson.version>3.0.4</jasson.version>
+    <jasson.version>3.0.5</jasson.version>
     <mockito.version>5.23.0</mockito.version>
     <graaljs.version>25.0.3</graaljs.version>
   </properties>
