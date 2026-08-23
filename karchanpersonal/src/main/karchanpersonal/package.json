@@ -25,7 +25,7 @@
     "@codemirror/view": "^6.43.9",
     "@fontsource/cormorant-garamond": "^5.3.0",
     "@fontsource/eb-garamond": "^5.3.0",
-    "@kolkov/angular-editor": "^3.0.5",
+    "@kolkov/angular-editor": "^3.1.0",
     "@ng-bootstrap/ng-bootstrap": "^20.0.0",
     "@popperjs/core": "^2.11.8",
     "acorn": "^8.18.0",
