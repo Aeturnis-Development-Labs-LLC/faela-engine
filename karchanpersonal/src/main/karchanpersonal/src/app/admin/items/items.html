@@ -1,0 +1,229 @@
+<div class="container-fluid">
+  <div class="row row-content">
+    <!-- ============================ WORKSPACE ============================ -->
+    <div class="col-xs-12 col-xl-7 item-workspace">
+
+      <header class="admin-workspace__header">
+        <div class="admin-workspace__title">
+          <h1 class="mb-0">
+            @if (mode() === 'create') {
+              New item definition
+            } @else if (mode() === 'browse') {
+              No item selected
+            } @else {
+              {{ itemdefinitionModel().name || '(unnamed)' }}
+            }
+          </h1>
+          @if (mode() === 'edit' && itemdefinitionModel().id != null) {
+            <span class="admin-workspace__id">Item #{{ itemdefinitionModel().id }}</span>
+          }
+        </div>
+        @if (mode() !== 'browse') {
+          <dl class="admin-workspace__meta">
+            <div><dt>Adjectives</dt><dd>{{ itemdefinitionModel().adjectives || '—' }}</dd></div>
+            <div><dt>Owner</dt><dd>{{ itemdefinitionModel().owner || '—' }}</dd></div>
+          </dl>
+        }
+      </header>
+
+      <!-- Action bar: explicit create vs edit states (brief §9 / §10) -->
+      <div class="admin-workspace__actions" role="group" aria-label="Item actions">
+        @switch (mode()) {
+          @case ('edit') {
+            <button type="button" class="btn btn-primary" (click)="updateItem($event)">Save Changes</button>
+            <button type="button" class="btn btn-outline-secondary" (click)="cancel($event)">Revert</button>
+            <span class="admin-workspace__spacer"></span>
+            <button type="button" class="btn btn-outline-danger" (click)="deleteItem()">Delete Item…</button>
+          }
+          @case ('create') {
+            <button type="button" class="btn btn-primary" (click)="createItem($event)">Create Item</button>
+            <button type="button" class="btn btn-outline-secondary" (click)="cancel($event)">Cancel</button>
+          }
+          @default {
+            <p class="text-muted mb-0">Select an item definition from the list, or start a new one with <strong>+ New Item</strong>.</p>
+          }
+        }
+      </div>
+
+      @if (mode() !== 'browse') {
+        <nav class="nav nav-tabs admin-workspace__tabs" aria-label="Item sections">
+          <button type="button" class="nav-link" [class.active]="tab() === 'overview'" (click)="tab.set('overview')">Overview</button>
+          <button type="button" class="nav-link" [class.active]="tab() === 'stats'" (click)="tab.set('stats')">Stats</button>
+          <button type="button" class="nav-link" [class.active]="tab() === 'behavior'" (click)="tab.set('behavior')">Behavior</button>
+          <button type="button" class="nav-link" [class.active]="tab() === 'container'" (click)="tab.set('container')">Container</button>
+          <button type="button" class="nav-link" [class.active]="tab() === 'instances'" (click)="tab.set('instances')">Instances</button>
+        </nav>
+      }
+
+      <div class="admin-workspace__body" [hidden]="mode() === 'browse'">
+        <form novalidate>
+          <!-- OVERVIEW -->
+          <section [hidden]="tab() !== 'overview'" aria-label="Overview">
+            @if (mode() === 'create') {
+              <fieldset class="form-group">
+                <label for="new-item-id">Item id</label>
+                <input type="number" class="form-control" id="new-item-id" [formField]="form.id">
+                <small class="form-text text-muted">Leave blank to auto-assign the next free id.</small>
+              </fieldset>
+            }
+            <div class="row">
+              <div class="col">
+                <fieldset class="form-group">
+                  <label for="adjectives">Adjectives</label>
+                  <input type="text" class="form-control" id="adjectives" [formField]="form.adjectives">
+                </fieldset>
+              </div>
+              <div class="col">
+                <fieldset class="form-group">
+                  <label for="name">Name</label>
+                  <input type="text" class="form-control" id="name" [formField]="form.name">
+                </fieldset>
+              </div>
+            </div>
+            <fieldset class="form-group">
+              <label for="title">Title</label>
+              <input type="text" class="form-control" id="title" [formField]="form.title">
+            </fieldset>
+            <fieldset class="form-group">
+              <label for="image">Image</label>
+              <input type="text" class="form-control" id="image" [formField]="form.image">
+            </fieldset>
+            <fieldset class="form-group">
+              <label for="owner">Owner</label>
+              <input type="text" class="form-control" id="owner" [formField]="form.owner">
+            </fieldset>
+            <app-admin-entity-picker label="Room (where it spawns)" [options]="roomOptions()"
+              [value]="itemdefinitionModel().room" (valueChange)="setRoom($event)"
+              [openRoute]="roomsRoute" placeholder="Room id or name…" />
+            <fieldset class="form-group">
+              <label for="description">Description</label>
+              <textarea class="form-control" id="description" rows="8" [formField]="form.description"></textarea>
+            </fieldset>
+            <fieldset class="form-group">
+              <label for="readdescr">Readable description</label>
+              <textarea class="form-control" id="readdescr" rows="6" [formField]="form.readdescr"></textarea>
+            </fieldset>
+            <fieldset class="form-group">
+              <label for="notes">Notes</label>
+              <textarea class="form-control" id="notes" rows="6" [formField]="form.notes"></textarea>
+            </fieldset>
+          </section>
+
+          <!-- STATS -->
+          <section [hidden]="tab() !== 'stats'" aria-label="Stats">
+            <div class="row">
+              <div class="col"><fieldset class="form-group"><label for="manaincrease">Mana increase</label>
+                <input type="number" class="form-control" id="manaincrease" [formField]="form.manaincrease"></fieldset></div>
+              <div class="col"><fieldset class="form-group"><label for="hitincrease">Hit increase</label>
+                <input type="number" class="form-control" id="hitincrease" [formField]="form.hitincrease"></fieldset></div>
+            </div>
+            <div class="row">
+              <div class="col"><fieldset class="form-group"><label for="vitalincrease">Vital increase</label>
+                <input type="number" class="form-control" id="vitalincrease" [formField]="form.vitalincrease"></fieldset></div>
+              <div class="col"><fieldset class="form-group"><label for="movementincrease">Movement increase</label>
+                <input type="number" class="form-control" id="movementincrease" [formField]="form.movementincrease"></fieldset></div>
+            </div>
+            <div class="row">
+              <div class="col"><fieldset class="form-group"><label for="pasdefense">Passive defense</label>
+                <input type="number" class="form-control" id="pasdefense" [formField]="form.pasdefense"></fieldset></div>
+              <div class="col"><fieldset class="form-group"><label for="damageresistance">Damage resistance</label>
+                <input type="number" class="form-control" id="damageresistance" [formField]="form.damageresistance"></fieldset></div>
+            </div>
+            <div class="row">
+              <div class="col"><fieldset class="form-group"><label for="weight">Weight</label>
+                <input type="number" class="form-control" id="weight" [formField]="form.weight"></fieldset></div>
+              <div class="col"><fieldset class="form-group"><label for="copper">Copper (value)</label>
+                <input type="number" class="form-control" id="copper" [formField]="form.copper"></fieldset></div>
+            </div>
+          </section>
+
+          <!-- BEHAVIOR -->
+          <section [hidden]="tab() !== 'behavior'" aria-label="Behavior">
+            <div class="item-flags">
+              <fieldset class="form-check"><input type="checkbox" class="form-check-input" id="getable" [formField]="form.getable">
+                <label class="form-check-label" for="getable">Getable</label></fieldset>
+              <fieldset class="form-check"><input type="checkbox" class="form-check-input" id="dropable" [formField]="form.dropable">
+                <label class="form-check-label" for="dropable">Dropable</label></fieldset>
+              <fieldset class="form-check"><input type="checkbox" class="form-check-input" id="bound" [formField]="form.bound">
+                <label class="form-check-label" for="bound">Bound</label></fieldset>
+              <fieldset class="form-check"><input type="checkbox" class="form-check-input" id="visible" [formField]="form.visible">
+                <label class="form-check-label" for="visible">Visible</label></fieldset>
+              <fieldset class="form-check"><input type="checkbox" class="form-check-input" id="lightable" [formField]="form.lightable">
+                <label class="form-check-label" for="lightable">Lightable</label></fieldset>
+            </div>
+            <fieldset class="form-group">
+              <label for="discriminator">Discriminator</label>
+              <input type="number" class="form-control" id="discriminator" [formField]="form.discriminator">
+              <small class="form-text text-muted">0 (normal), 1 (shopkeeper list), 2 (board).</small>
+            </fieldset>
+            <fieldset class="form-group">
+              <label for="wieldable">Wieldable</label>
+              <input type="text" class="form-control" id="wieldable" [formField]="form.wieldable">
+              <small class="form-text text-muted">WIELD_LEFT, WIELD_RIGHT, WIELD_BOTH, RIDING, LEADING.</small>
+            </fieldset>
+            <fieldset class="form-group">
+              <label for="wearable">Wearable</label>
+              <input type="text" class="form-control" id="wearable" [formField]="form.wearable">
+              <small class="form-text text-muted">ON_HEAD, ON_NECK, ON_TORSO, ON_ARMS, ON_LEFT_WRIST, ON_RIGHT_WRIST,
+                ON_LEFT_FINGER, ON_RIGHT_FINGER, ON_FEET, ON_HANDS, FLOATING_NEARBY, ON_WAIST, ON_LEGS, ON_EYES,
+                ON_EARS, ABOUT_BODY.</small>
+            </fieldset>
+            <fieldset class="form-group">
+              <label for="eatable">Eatable</label>
+              <textarea class="form-control" id="eatable" rows="4" [formField]="form.eatable"></textarea>
+            </fieldset>
+            <fieldset class="form-group">
+              <label for="drinkable">Drinkable</label>
+              <textarea class="form-control" id="drinkable" rows="4" [formField]="form.drinkable"></textarea>
+            </fieldset>
+          </section>
+
+          <!-- CONTAINER -->
+          <section [hidden]="tab() !== 'container'" aria-label="Container">
+            <fieldset class="form-check">
+              <input type="checkbox" class="form-check-input" id="container" [formField]="form.container">
+              <label class="form-check-label" for="container">Is a container</label>
+            </fieldset>
+            <fieldset class="form-check">
+              <input type="checkbox" class="form-check-input" id="isopenable" [formField]="form.isopenable">
+              <label class="form-check-label" for="isopenable">Is openable</label>
+            </fieldset>
+            <fieldset class="form-group">
+              <label for="capacity">Capacity</label>
+              <input type="number" class="form-control" id="capacity" [formField]="form.capacity">
+            </fieldset>
+            <fieldset class="form-group">
+              <label for="containtype">Contain type</label>
+              <input type="number" class="form-control" id="containtype" [formField]="form.containtype">
+            </fieldset>
+            <app-admin-entity-picker label="Key (item that opens this)" [options]="keyOptions()"
+              [value]="itemdefinitionModel().keyid" (valueChange)="setKeyid($event)"
+              [openRoute]="itemsRoute" placeholder="Key item id or name…" />
+          </section>
+        </form>
+
+        <!-- INSTANCES: actual items created from this definition (own <form>, outside the parent) -->
+        <section [hidden]="tab() !== 'instances'" aria-label="Instances">
+          <app-item-sub [mudType]="AdminMudType.ITEM"></app-item-sub>
+        </section>
+      </div>
+    </div>
+
+    <!-- ============================ BROWSER ============================ -->
+    <div class="col-xs-12 col-xl-5">
+      <div class="admin-browser__actions">
+        <button type="button" class="btn btn-primary" (click)="newRecord()">+ New Item</button>
+        <button type="button" class="btn btn-outline-secondary" (click)="refresh()">Refresh</button>
+      </div>
+      <ag-grid-angular
+        style="width: 100%; height: 640px;"
+        [rowData]="rowData"
+        [columnDefs]="colDefs"
+        (gridReady)="onGridReady($event)"
+        [theme]="themeBalham"
+        (selectionChanged)="onSelectionChanged($event)"
+        [rowSelection]="rowSelection"
+      />
+    </div>
+  </div>
+</div>

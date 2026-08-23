@@ -1,0 +1,123 @@
+/* App shell — masthead + nav (M10 Task 3). Tokens only. */
+
+.faela-masthead {
+  align-items: center;
+  gap: 0.85rem;
+  padding: 1rem clamp(1rem, 4vw, 2rem) 0.35rem;
+}
+.faela-brand-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.75rem;
+  text-decoration: none;
+}
+.faela-emblem {
+  width: 3rem;
+  height: 3rem;
+  object-fit: contain;
+}
+.faela-emblem--sm {
+  width: 1.6rem;
+  height: 1.6rem;
+  margin-right: 0.4rem;
+}
+.faela-wordmark {
+  font-size: clamp(2rem, 5vw, 2.9rem);
+  letter-spacing: 0.06em;
+  color: var(--faela-ink);
+  line-height: 1;
+}
+
+/* The core .faela-nav treatment now lives in faela-theme.css so both the shell
+   nav and the admin sub-nav share it. App-only bits (brand, dropdown) stay here. */
+.faela-nav {
+  margin-bottom: 0.5rem;
+}
+.navbar-brand.faela-display {
+  display: inline-flex;
+  align-items: center;
+  color: var(--faela-ink);
+}
+
+/* Character dropdown */
+.faela-nav .dropdown-menu {
+  background: var(--faela-surface);
+  border: 1px solid var(--faela-rule);
+  border-radius: var(--bs-border-radius);
+  --bs-dropdown-link-color: var(--faela-ink-soft);
+}
+.faela-nav .dropdown-item {
+  font-family: var(--faela-font-ui);
+  color: var(--faela-ink-soft);
+}
+.faela-nav .dropdown-item:hover,
+.faela-nav .dropdown-item:focus {
+  background: var(--faela-panel);
+  color: var(--faela-forest);
+}
+
+.faela-theme-toggle {
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+}
+
+.faela-newmail-dot {
+  display: inline-block;
+  width: 0.45rem;
+  height: 0.45rem;
+  margin-left: 0.35rem;
+  border-radius: 50%;
+  background: var(--faela-oxblood);
+  vertical-align: middle;
+}
+
+/* Footer: small, quiet, sits at the foot of every app page. */
+.faela-footer {
+  margin-top: 2.5rem;
+  padding: 0 clamp(1rem, 4vw, 2rem) 1.75rem;
+}
+.faela-footer .faela-rule {
+  margin-bottom: 1rem;
+}
+.faela-footer-inner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 1.25rem;
+}
+.faela-footer-copy {
+  font-family: var(--faela-font-ui);
+  font-size: 0.78rem;
+  color: var(--faela-ink-faint);
+  letter-spacing: 0.02em;
+}
+.faela-footer-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem 1rem;
+}
+.faela-footer-links a {
+  font-family: var(--faela-font-ui);
+  font-size: 0.78rem;
+  color: var(--faela-ink-soft);
+  text-decoration: none;
+  letter-spacing: 0.02em;
+}
+.faela-footer-links a:hover,
+.faela-footer-links a:focus-visible {
+  color: var(--faela-forest);
+  text-decoration: underline;
+}
+
+/* On mobile the collapsed dropdown sits inline (accordion-style) instead of
+   floating, since there is no Bootstrap JS to position it. */
+@media (max-width: 991.98px) {
+  .faela-nav .dropdown-menu {
+    position: static;
+    border: 0;
+    box-shadow: none;
+    padding-left: 1rem;
+    background: transparent;
+  }
+}

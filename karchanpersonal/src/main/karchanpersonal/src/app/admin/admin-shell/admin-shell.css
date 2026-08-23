@@ -1,0 +1,153 @@
+/* Deputy workspace shell: a grouped sidebar + content area, replacing the flat top navbar so the
+   admin surface reads as a workbench organised by deputy workflow (UX brief §5/§6). Uses Bootstrap
+   5.3 theme variables so it follows the app's dark/light mode. */
+
+.admin-layout {
+  display: flex;
+  align-items: flex-start;
+  gap: 1rem;
+  min-height: 70vh;
+}
+
+/* ---- Sidebar (desktop: in-flow rail; mobile: slide-in drawer) ---- */
+.admin-sidebar {
+  flex: 0 0 15rem;
+  align-self: stretch;
+  padding: 0.75rem 0.5rem 1.5rem;
+  border-right: 1px solid var(--bs-border-color);
+  position: sticky;
+  top: 0.5rem;
+}
+
+.admin-sidebar__home {
+  display: block;
+  padding: 0.4rem 0.6rem;
+  margin-bottom: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  text-decoration: none;
+  color: var(--bs-body-color);
+  border-radius: 0.35rem;
+}
+
+.admin-sidebar__group {
+  margin-bottom: 1rem;
+}
+
+.admin-sidebar__group-title {
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+  color: var(--bs-secondary-color);
+  padding: 0 0.6rem;
+  margin-bottom: 0.3rem;
+}
+
+.admin-sidebar__links {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+}
+
+.admin-sidebar__links a {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.35rem 0.6rem;
+  border-radius: 0.35rem;
+  text-decoration: none;
+  color: var(--bs-body-color);
+  border-left: 2px solid transparent;
+}
+
+.admin-sidebar__links a:hover,
+.admin-sidebar__links a:focus-visible {
+  background: var(--bs-tertiary-bg);
+}
+
+/* Active route: the whole point of the sidebar — the deputy always knows where they are. */
+.admin-sidebar__links a.active,
+.admin-sidebar__home.active {
+  background: var(--bs-tertiary-bg);
+  border-left-color: var(--bs-primary);
+  font-weight: 600;
+}
+
+.admin-sidebar__aka {
+  color: var(--bs-secondary-color);
+  font-size: 0.72rem;
+  white-space: nowrap;
+}
+
+.admin-sidebar__external {
+  color: var(--bs-secondary-color) !important;
+}
+
+/* ---- Content ---- */
+.admin-content {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+/* ---- Mobile top bar (hidden on lg+ via Bootstrap's d-lg-none) ---- */
+.admin-topbar {
+  align-items: center;
+  gap: 0.75rem;
+  width: 100%;
+  padding: 0.5rem 0.25rem;
+  border-bottom: 1px solid var(--bs-border-color);
+  margin-bottom: 0.5rem;
+}
+
+.admin-topbar__brand {
+  font-weight: 700;
+  text-decoration: none;
+  color: var(--bs-body-color);
+  margin-right: auto;
+}
+
+.admin-topbar__help {
+  color: var(--bs-secondary-color);
+  text-decoration: none;
+}
+
+.admin-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.45);
+  z-index: 1040;
+}
+
+/* Below lg: the sidebar leaves the flow and becomes a fixed drawer toggled by `collapsed`. */
+@media (max-width: 991.98px) {
+  .admin-layout {
+    display: block;
+  }
+
+  .admin-topbar {
+    display: flex;
+  }
+
+  .admin-sidebar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    bottom: 0;
+    width: 16rem;
+    z-index: 1045;
+    background: var(--bs-body-bg);
+    border-right: 1px solid var(--bs-border-color);
+    overflow-y: auto;
+    transform: translateX(-100%);
+    transition: transform 0.2s ease;
+  }
+
+  .admin-sidebar--open {
+    transform: translateX(0);
+  }
+}

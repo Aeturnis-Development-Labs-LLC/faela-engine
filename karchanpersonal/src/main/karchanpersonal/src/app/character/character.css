@@ -1,0 +1,8 @@
+/* The Character page frame comes from .faela-surface-page (faela-theme.css);
+   only the image preview needs bounding here. */
+.faela-surface-page img.img-fluid {
+  max-height: 18rem;
+  width: auto;
+  border: 1px solid var(--faela-rule);
+  border-radius: var(--bs-border-radius);
+}

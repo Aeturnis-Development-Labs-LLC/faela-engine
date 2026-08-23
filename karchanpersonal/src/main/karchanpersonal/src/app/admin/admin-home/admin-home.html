@@ -1,0 +1,31 @@
+<div class="container-fluid admin-home">
+  <header class="admin-home__header">
+    <h1>Administration</h1>
+    <p class="text-muted mb-0">Build and maintain the world of Faela. Pick a surface to work on, or jump straight in.</p>
+  </header>
+
+  <section class="admin-home__quick" aria-label="Quick actions">
+    <span class="admin-home__quick-label">Quick actions</span>
+    <a class="btn btn-primary" [routerLink]="newRoomRoute" [queryParams]="{ new: 1 }">+ New Room</a>
+  </section>
+
+  <div class="admin-home__groups">
+    @for (group of groups; track group.title) {
+      <section class="admin-home__group" [attr.aria-label]="group.title">
+        <h2 class="admin-home__group-title">{{ group.title }}</h2>
+        <ul class="admin-home__links">
+          @for (link of group.links; track link.route) {
+            <li>
+              <a class="admin-home__link" [routerLink]="link.route">
+                <span class="admin-home__link-label">{{ link.label }}</span>
+                @if (link.aka) {
+                  <span class="admin-home__link-aka">{{ link.aka }}</span>
+                }
+              </a>
+            </li>
+          }
+        </ul>
+      </section>
+    }
+  </div>
+</div>

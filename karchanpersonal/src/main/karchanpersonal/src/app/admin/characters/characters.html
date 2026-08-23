@@ -1,0 +1,241 @@
+<div class="container-fluid">
+  <div class="row row-content">
+    <!-- ============================ WORKSPACE ============================ -->
+    <div class="col-xs-12 col-xl-7 admin-workspace">
+
+      <header class="admin-workspace__header">
+        <div class="admin-workspace__title">
+          <h1 class="mb-0">
+            @if (mode() === 'create') {
+              New character
+            } @else if (mode() === 'browse') {
+              No character selected
+            } @else {
+              {{ characterModel().name || '(unnamed)' }}
+            }
+          </h1>
+          @if (mode() === 'edit' && characterModel().name) {
+            <span class="admin-workspace__id">{{ characterModel().god }}</span>
+          }
+        </div>
+        @if (mode() !== 'browse') {
+          <dl class="admin-workspace__meta">
+            <div><dt>Race</dt><dd>{{ characterModel().race || '—' }}</dd></div>
+            <div><dt>Active</dt><dd>{{ characterModel().active ? 'yes' : 'no' }}</dd></div>
+            <div><dt>Owner</dt><dd>{{ characterModel().owner || '—' }}</dd></div>
+          </dl>
+        }
+      </header>
+
+      <div class="admin-workspace__actions" role="group" aria-label="Character actions">
+        @switch (mode()) {
+          @case ('edit') {
+            <button type="button" class="btn btn-primary" (click)="updateItem($event)">Save Changes</button>
+            <button type="button" class="btn btn-outline-secondary" (click)="cancel($event)">Revert</button>
+            <span class="admin-workspace__spacer"></span>
+            <button type="button" class="btn btn-outline-danger" (click)="deleteItem()">Delete Character…</button>
+          }
+          @case ('create') {
+            <button type="button" class="btn btn-primary" (click)="createItem($event)">Create Character</button>
+            <button type="button" class="btn btn-outline-secondary" (click)="cancel($event)">Cancel</button>
+          }
+          @default {
+            <p class="text-muted mb-0">Select a character from the list, or start a new one with <strong>+ New Character</strong>.</p>
+          }
+        }
+      </div>
+
+      @if (mode() !== 'browse') {
+        <nav class="nav nav-tabs admin-workspace__tabs" aria-label="Character sections">
+          <button type="button" class="nav-link" [class.active]="tab() === 'identity'" (click)="tab.set('identity')">Identity</button>
+          <button type="button" class="nav-link" [class.active]="tab() === 'appearance'" (click)="tab.set('appearance')">Appearance</button>
+          <button type="button" class="nav-link" [class.active]="tab() === 'account'" (click)="tab.set('account')">Account</button>
+          <button type="button" class="nav-link" [class.active]="tab() === 'story'" (click)="tab.set('story')">Story</button>
+          <button type="button" class="nav-link" [class.active]="tab() === 'items'" (click)="tab.set('items')">Items</button>
+          <button type="button" class="nav-link" [class.active]="tab() === 'attributes'" (click)="tab.set('attributes')">Attributes</button>
+        </nav>
+      }
+
+      <div class="admin-workspace__body" [hidden]="mode() === 'browse'">
+        <form novalidate>
+          <!-- IDENTITY -->
+          <section [hidden]="tab() !== 'identity'" aria-label="Identity">
+            @if (mode() === 'create') {
+              <fieldset class="form-group">
+                <label for="name">Name</label>
+                <input type="text" class="form-control" id="name" [formField]="form.name">
+                <small class="form-text text-muted">The character's unique name — it identifies the character and cannot be changed later.</small>
+              </fieldset>
+              <fieldset class="form-group">
+                <label for="god">God</label>
+                <select class="form-control" id="god" [formField]="form.god">
+                  <option>GOD</option>
+                  <option>BOT</option>
+                  <option>MOB</option>
+                  <option>SHOPKEEPER</option>
+                  <option>DEFAULT_USER</option>
+                </select>
+              </fieldset>
+            }
+            @if (item().title) {
+              <div class="card mb-2">
+                <div class="card-text p-2" [innerHTML]="item().title"></div>
+              </div>
+            }
+            <fieldset class="form-group">
+              <label for="title">Title</label>
+              <input type="text" class="form-control" id="title" [formField]="form.title">
+            </fieldset>
+            <div class="row">
+              <div class="col">
+                <fieldset class="form-group">
+                  <label for="familyname">Family name</label>
+                  <input type="text" class="form-control" id="familyname" [formField]="form.familyname">
+                </fieldset>
+              </div>
+              <div class="col">
+                <fieldset class="form-group">
+                  <label for="owner">Owner</label>
+                  <input type="text" class="form-control" id="owner" [formField]="form.owner">
+                </fieldset>
+              </div>
+            </div>
+            <fieldset class="form-group">
+              <label for="image">Image</label>
+              <input type="text" class="form-control" id="image" [formField]="form.image">
+            </fieldset>
+            <app-admin-entity-picker label="Room" [options]="roomOptions()"
+              [value]="characterModel().room" (valueChange)="setRoom($event)"
+              [openRoute]="roomsRoute" placeholder="Room id or name…" />
+            <div class="row">
+              <div class="col">
+                <fieldset class="form-group">
+                  <label for="race">Race</label>
+                  <input type="text" class="form-control" id="race" [formField]="form.race">
+                </fieldset>
+              </div>
+              <div class="col">
+                <fieldset class="form-group">
+                  <label for="sex">Sex</label>
+                  <input type="text" class="form-control" id="sex" [formField]="form.sex">
+                  <small class="form-text text-muted">male, female or other.</small>
+                </fieldset>
+              </div>
+            </div>
+            <fieldset class="form-group">
+              <label for="afk">Afk (shows up in the who list)</label>
+              <input type="text" class="form-control" id="afk" [formField]="form.afk">
+            </fieldset>
+            <fieldset class="form-check">
+              <input class="form-check-input" type="checkbox" id="active" [formField]="form.active">
+              <label class="form-check-label" for="active">Active (currently playing — shows on the who list)</label>
+            </fieldset>
+          </section>
+
+          <!-- APPEARANCE -->
+          <section [hidden]="tab() !== 'appearance'" aria-label="Appearance">
+            <div class="row">
+              <div class="col"><fieldset class="form-group"><label for="age">Age</label>
+                <input type="text" class="form-control" id="age" [formField]="form.age"></fieldset></div>
+              <div class="col"><fieldset class="form-group"><label for="complexion">Complexion</label>
+                <input type="text" class="form-control" id="complexion" [formField]="form.complexion"></fieldset></div>
+            </div>
+            <div class="row">
+              <div class="col"><fieldset class="form-group"><label for="height">Height</label>
+                <input type="text" class="form-control" id="height" [formField]="form.height"></fieldset></div>
+              <div class="col"><fieldset class="form-group"><label for="width">Width</label>
+                <input type="text" class="form-control" id="width" [formField]="form.width"></fieldset></div>
+            </div>
+            <div class="row">
+              <div class="col"><fieldset class="form-group"><label for="eyes">Eyes</label>
+                <input type="text" class="form-control" id="eyes" [formField]="form.eyes"></fieldset></div>
+              <div class="col"><fieldset class="form-group"><label for="face">Face</label>
+                <input type="text" class="form-control" id="face" [formField]="form.face"></fieldset></div>
+            </div>
+            <div class="row">
+              <div class="col"><fieldset class="form-group"><label for="hair">Hair</label>
+                <input type="text" class="form-control" id="hair" [formField]="form.hair"></fieldset></div>
+              <div class="col"><fieldset class="form-group"><label for="beard">Beard</label>
+                <input type="text" class="form-control" id="beard" [formField]="form.beard"></fieldset></div>
+            </div>
+            <div class="row">
+              <div class="col"><fieldset class="form-group"><label for="arm">Arm</label>
+                <input type="text" class="form-control" id="arm" [formField]="form.arm"></fieldset></div>
+              <div class="col"><fieldset class="form-group"><label for="leg">Leg</label>
+                <input type="text" class="form-control" id="leg" [formField]="form.leg"></fieldset></div>
+            </div>
+          </section>
+
+          <!-- ACCOUNT (mostly read-only system fields) -->
+          <section [hidden]="tab() !== 'account'" aria-label="Account">
+            <fieldset class="form-group">
+              <label for="realname">Real name</label>
+              <input type="text" class="form-control" id="realname" [formField]="form.realname">
+            </fieldset>
+            <fieldset class="form-group">
+              <label for="newpassword">New password</label>
+              <input type="text" class="form-control" id="newpassword" [formField]="form.newpassword">
+              <small class="form-text text-muted">Set to change the character's password; leave blank to keep it.</small>
+            </fieldset>
+            <div class="row">
+              <div class="col"><fieldset class="form-group"><label for="address">Address</label>
+                <input type="text" readonly class="form-control" id="address" [value]="item().address ?? ''"></fieldset></div>
+              <div class="col"><fieldset class="form-group"><label for="copper">Copper</label>
+                <input type="number" readonly class="form-control" id="copper" [value]="item().copper"></fieldset></div>
+            </div>
+            <div class="row">
+              <div class="col"><fieldset class="form-group"><label for="birth">Birthdate</label>
+                <input type="text" readonly class="form-control" id="birth" [value]="item().birth"></fieldset></div>
+              <div class="col"><fieldset class="form-group"><label for="lastlogin">Last time logged in</label>
+                <input type="text" readonly class="form-control" id="lastlogin" [value]="item().lastlogin"></fieldset></div>
+            </div>
+          </section>
+
+          <!-- STORY -->
+          <section [hidden]="tab() !== 'story'" aria-label="Story">
+            <fieldset class="form-group">
+              <label for="state">Condition</label>
+              <textarea class="form-control" id="state" rows="8" [formField]="form.state"></textarea>
+            </fieldset>
+            <fieldset class="form-group">
+              <label for="storyline">Storyline</label>
+              <textarea class="form-control" id="storyline" rows="10" [formField]="form.storyline"></textarea>
+              <small class="form-text text-muted">The storyline from the charactersheet, if available.</small>
+            </fieldset>
+            <fieldset class="form-group">
+              <label for="notes">Notes</label>
+              <textarea class="form-control" id="notes" rows="8" [formField]="form.notes"></textarea>
+            </fieldset>
+          </section>
+        </form>
+
+        <!-- ITEMS -->
+        <section [hidden]="tab() !== 'items'" aria-label="Items">
+          <app-item-sub [mudType]="AdminMudType.PERSON"></app-item-sub>
+        </section>
+
+        <!-- ATTRIBUTES -->
+        <section [hidden]="tab() !== 'attributes'" aria-label="Attributes">
+          <app-attributes-sub [mudType]="AdminMudType.PERSON"></app-attributes-sub>
+        </section>
+      </div>
+    </div>
+
+    <!-- ============================ BROWSER ============================ -->
+    <div class="col-xs-12 col-xl-5">
+      <div class="admin-browser__actions">
+        <button type="button" class="btn btn-primary" (click)="newRecord()">+ New Character</button>
+        <button type="button" class="btn btn-outline-secondary" (click)="refresh()">Refresh</button>
+      </div>
+      <ag-grid-angular
+        style="width: 100%; height: 640px;"
+        [rowData]="rowData"
+        [columnDefs]="colDefs"
+        (gridReady)="onGridReady($event)"
+        [theme]="themeBalham"
+        (selectionChanged)="onSelectionChanged($event)"
+        [rowSelection]="rowSelection"
+      />
+    </div>
+  </div>
+</div>

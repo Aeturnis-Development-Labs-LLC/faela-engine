@@ -1,0 +1,14 @@
+.entity-picker__row {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.entity-picker__input {
+  max-width: 12rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.entity-picker__open {
+  flex: 0 0 auto;
+}

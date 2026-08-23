@@ -1,0 +1,27 @@
+# Strings that can only come from Tier-W material (ADR-0003/0004 Inv. 8a). tools/inv8a/prove.sh greps every
+# built artifact for these; any hit in a pure engine artifact, or one outside tools/inv8a/ledger-4-residue.txt
+# in the monitored presentation artifact, fails the proof.
+# One marker per line; matched literally (fixed string), case-sensitive. Avoid words the engine legitimately
+# contains (e.g. the org.karchan package name, generic nouns).
+
+# the dev world package (world/faela-dev)
+faela-dev
+A featureless grey room
+A Dusty Corridor
+The Nexus
+
+# dev fixture accounts (db/devfixture) — platform fixture, still must never be compiled in
+Hotblack
+Slartibartfast
+Disaster Area
+Paranoid Android
+
+# the engine-owned conformance world is a RUNTIME fixture too, never an artifact input
+Conformance Hall
+Conformance Annex
+
+# Faela lore / theme (the book, the world bible, the theme identity) — ledger #4 where it is still served
+The Old Pages
+Wayfarer
+You Are Not the First
+First Fallen

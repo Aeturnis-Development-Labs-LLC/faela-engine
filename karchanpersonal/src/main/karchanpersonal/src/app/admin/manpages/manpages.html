@@ -1,0 +1,116 @@
+<div class="container-fluid">
+  <div class="row row-content">
+    <!-- ============================ WORKSPACE ============================ -->
+    <div class="col-xs-12 col-xl-7 admin-workspace">
+
+      <header class="admin-workspace__header">
+        <div class="admin-workspace__title">
+          <h1 class="mb-0">
+            @if (mode() === 'create') {
+              New manpage
+            } @else if (mode() === 'browse') {
+              No manpage selected
+            } @else {
+              {{ manpageModel().command || '(unnamed)' }}
+            }
+          </h1>
+        </div>
+      </header>
+
+      <div class="admin-workspace__actions" role="group" aria-label="Manpage actions">
+        @switch (mode()) {
+          @case ('edit') {
+            <button type="button" class="btn btn-primary" (click)="updateItem($event)">Save Changes</button>
+            <button type="button" class="btn btn-outline-secondary" (click)="cancel($event)">Revert</button>
+            <span class="admin-workspace__spacer"></span>
+            <button type="button" class="btn btn-outline-danger" (click)="deleteItem()">Delete Manpage…</button>
+          }
+          @case ('create') {
+            <button type="button" class="btn btn-primary" (click)="createItem($event)">Create Manpage</button>
+            <button type="button" class="btn btn-outline-secondary" (click)="cancel($event)">Cancel</button>
+          }
+          @default {
+            <p class="text-muted mb-0">Select a manpage from the list, or start a new one with <strong>+ New Manpage</strong>.</p>
+          }
+        }
+      </div>
+
+      @if (mode() !== 'browse') {
+        <nav class="nav nav-tabs admin-workspace__tabs" aria-label="Manpage sections">
+          <button type="button" class="nav-link" [class.active]="tab() === 'overview'" (click)="tab.set('overview')">Overview</button>
+          <button type="button" class="nav-link" [class.active]="tab() === 'examples'" (click)="tab.set('examples')">Examples</button>
+        </nav>
+      }
+
+      <div class="admin-workspace__body" [hidden]="mode() === 'browse'">
+        <form novalidate>
+          <!-- OVERVIEW -->
+          <section [hidden]="tab() !== 'overview'" aria-label="Overview">
+            @if (mode() === 'create') {
+              <fieldset class="form-group">
+                <label for="command">Command</label>
+                <input type="text" class="form-control" id="command" [formField]="form.command">
+                <small class="form-text text-muted">The command this manpage documents — it identifies the page and cannot be changed later.</small>
+              </fieldset>
+            }
+            <fieldset class="form-group">
+              <label for="synopsis">Synopsis</label>
+              <input type="text" class="form-control" id="synopsis" [formField]="form.synopsis">
+            </fieldset>
+            <fieldset class="form-group">
+              <label for="contents">Contents</label>
+              <textarea class="form-control" id="contents" rows="12" [formField]="form.contents"></textarea>
+            </fieldset>
+            <fieldset class="form-group">
+              <label for="seealso">See also</label>
+              <input type="text" class="form-control" id="seealso" [formField]="form.seealso">
+            </fieldset>
+          </section>
+
+          <!-- EXAMPLES -->
+          <section [hidden]="tab() !== 'examples'" aria-label="Examples">
+            <fieldset class="form-group">
+              <label for="example1">Example 1</label>
+              <input type="text" class="form-control" id="example1" [formField]="form.example1">
+            </fieldset>
+            <div class="row">
+              <div class="col"><fieldset class="form-group"><label for="example1a">Example 1a</label>
+                <input type="text" class="form-control" id="example1a" [formField]="form.example1a"></fieldset></div>
+              <div class="col"><fieldset class="form-group"><label for="example1b">Example 1b</label>
+                <input type="text" class="form-control" id="example1b" [formField]="form.example1b"></fieldset></div>
+            </div>
+            <fieldset class="form-group">
+              <label for="example2">Example 2</label>
+              <input type="text" class="form-control" id="example2" [formField]="form.example2">
+            </fieldset>
+            <div class="row">
+              <div class="col"><fieldset class="form-group"><label for="example2a">Example 2a</label>
+                <input type="text" class="form-control" id="example2a" [formField]="form.example2a"></fieldset></div>
+              <div class="col"><fieldset class="form-group"><label for="example2b">Example 2b</label>
+                <input type="text" class="form-control" id="example2b" [formField]="form.example2b"></fieldset></div>
+              <div class="col"><fieldset class="form-group"><label for="example2c">Example 2c</label>
+                <input type="text" class="form-control" id="example2c" [formField]="form.example2c"></fieldset></div>
+            </div>
+          </section>
+        </form>
+      </div>
+    </div>
+
+    <!-- ============================ BROWSER ============================ -->
+    <div class="col-xs-12 col-xl-5">
+      <div class="admin-browser__actions">
+        <button type="button" class="btn btn-primary" (click)="newRecord()">+ New Manpage</button>
+        <button type="button" class="btn btn-outline-secondary" (click)="refresh()">Refresh</button>
+      </div>
+      <ag-grid-angular
+        style="width: 100%; height: 640px;"
+        [rowData]="rowData"
+        [columnDefs]="colDefs"
+        (gridReady)="onGridReady($event)"
+        [theme]="themeBalham"
+        (selectionChanged)="onSelectionChanged($event)"
+        [rowSelection]="rowSelection"
+      />
+    </div>
+  </div>
+</div>

@@ -1,0 +1,102 @@
+<app-logonmessages></app-logonmessages>
+
+<!--
+  The Codex Page (M10 Task 2). One reading column: room title in the display serif,
+  an engraved rule under the compass star, world prose + occupants in the reading
+  serif, exits as mono chips, then the Chronicle and the command bar. Text-only —
+  no room imagery in M10 (that waits for the future 2D tableau). Colours come only
+  from the Faela tokens, so light and dark are two moods of the one page.
+-->
+<article class="faela-play">
+
+  <header class="room-head">
+    @if (karchan().sleep) {
+      <div class="faela-label room-meta room-meta--resting">Resting</div>
+    }
+    <h1 class="room-title faela-display">{{ getTitle() }}</h1>
+  </header>
+
+  <div class="faela-rule--center room-rule"><span class="faela-star"></span></div>
+
+  <div class="faela-prose room-prose" appIlluminate [innerHTML]="getRoomDescription(display().body)"></div>
+
+  @if (display().persons.length || display().items.length) {
+    <div class="faela-prose occupants">
+      @for (person of display().persons; track person.name) {
+        <span>
+          {{ getVowel(person) }} {{ person.race }} called
+          <a href="#" (click)="lookAtPerson(person);">{{ person.name }} {{ person.familyname }}</a> is here.<br/>
+        </span>
+      }
+      @for (item of display().items; track item) {
+        <span>
+          <a href="#" (click)="lookAtItem(item);">{{ getDescription(item) }}</a>
+          {{ item.amount > 1 ? 'are' : 'is' }} here.<br/>
+        </span>
+      }
+    </div>
+  }
+
+  @if (hasExits()) {
+    <nav class="exits" aria-label="Exits from this place">
+      <span class="faela-label">Exits</span>
+      @if (display().north) {
+        <button type="button" class="exit-chip" (click)="goNorth();"><span class="dir-key">n</span> north</button>
+      }
+      @if (display().east) {
+        <button type="button" class="exit-chip" (click)="goEast();"><span class="dir-key">e</span> east</button>
+      }
+      @if (display().south) {
+        <button type="button" class="exit-chip" (click)="goSouth();"><span class="dir-key">s</span> south</button>
+      }
+      @if (display().west) {
+        <button type="button" class="exit-chip" (click)="goWest();"><span class="dir-key">w</span> west</button>
+      }
+      @if (display().up) {
+        <button type="button" class="exit-chip" (click)="goUp();"><span class="dir-key">u</span> up</button>
+      }
+      @if (display().down) {
+        <button type="button" class="exit-chip" (click)="goDown();"><span class="dir-key">d</span> down</button>
+      }
+    </nav>
+  }
+
+  <section class="chronicle">
+    <app-chatlog></app-chatlog>
+  </section>
+
+  <form class="command-bar" (submit)="play($event)" novalidate>
+    <div class="command-line">
+      <span class="command-prompt" aria-hidden="true">&rsaquo;</span>
+      <textarea autocorrect="off" autocapitalize="none" spellcheck="false"
+                class="command-field faela-command" id="command" aria-label="Command"
+                [formField]="commandForm.command" rows="1" (keydown.enter)="play($event)"
+                placeholder="Speak a command…"></textarea>
+      <button type="submit" class="btn btn-primary btn-sm command-send">Send</button>
+    </div>
+
+    @if (karchan().bigEntry) {
+      <div class="command-editor">
+        <app-rich-text-editor [formField]="commandForm.htmlContent" [config]="config"></app-rich-text-editor>
+      </div>
+    }
+
+    <div class="command-actions">
+      <button type="button" class="btn btn-outline-primary btn-sm" (click)="toggleSleep();">
+        {{ karchan().sleep ? 'Awaken' : 'Sleep' }}
+      </button>
+      <button type="button" class="btn btn-outline-primary btn-sm" (click)="toggleEntry();"
+              title="Provide a big entry form">Big talk</button>
+      @if (player?.websockets) {
+        <button type="button" class="btn btn-outline-secondary btn-sm" (click)="ping();" title="Ping">Ping</button>
+        <button type="button" class="btn btn-outline-secondary btn-sm" (click)="reconnect();"
+                title="Reconnect">Reconnect</button>
+      }
+      <button type="button" class="btn btn-outline-secondary btn-sm" (click)="showLogonmessage();"
+              title="Show logon message">Logon message</button>
+      <button type="button" class="btn btn-outline-danger btn-sm ms-auto" (click)="quit();"
+              title="Quit the game">Quit</button>
+    </div>
+  </form>
+
+</article>

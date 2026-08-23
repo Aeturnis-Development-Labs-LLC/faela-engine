@@ -1,0 +1,7 @@
+# Faela — Payara Micro postboot commands.
+# Creates the JDBC connection pool + jdbc/mmud resource the persistence units
+# (karchangamePU / karchanimagesPU) bind to. The schema+seed are already applied
+# by the flyway service (compose depends_on service_completed_successfully).
+# Colons inside the JDBC URL are escaped (\:) because ':' separates properties.
+create-jdbc-connection-pool --driverclassname org.mariadb.jdbc.Driver --restype java.sql.Driver --property user=root:password=secret:URL=jdbc\:mariadb\://db\:3306/mmud mmudpool
+create-jdbc-resource --connectionpoolid mmudpool jdbc/mmud

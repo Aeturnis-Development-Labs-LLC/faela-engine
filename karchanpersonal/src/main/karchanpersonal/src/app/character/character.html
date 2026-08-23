@@ -1,0 +1,87 @@
+<article class="faela-surface-page container">
+  <header class="faela-page-head">
+    <h1 class="faela-display">{{ player().name }}</h1>
+    <p class="faela-label">Charactersheet</p>
+  </header>
+  <div class="faela-rule--center"><span class="faela-star"></span></div>
+
+  <form (submit)="onSubmitPlayer($event)" novalidate>
+    <fieldset class="mb-3">
+      <label for="name" class="form-label">Name</label>
+      <input type="text" class="form-control" id="name" name="name" value="{{player().name}}" readonly>
+    </fieldset>
+    <fieldset class="mb-3">
+      <label for="familyname" class="form-label">Family name</label>
+      <input type="text" class="form-control" id="familyname" [formField]="playerForm.familyname">
+      <div id="familynameHelp" class="form-text">Also called a surname or last name.</div>
+    </fieldset>
+    <fieldset class="mb-3">
+      <label for="title" class="form-label">Title</label>
+      <input type="text" class="form-control" id="title" [formField]="playerForm.title">
+    </fieldset>
+    <fieldset class="mb-3">
+      <label for="description" class="form-label">Description</label>
+      <input type="text" class="form-control" id="description" name="description"
+             value="{{player().description}}" readonly>
+    </fieldset>
+    <fieldset class="mb-3">
+      <label for="guild" class="form-label">Guild</label>
+      <input type="text" class="form-control" id="guild" name="guild" value="{{player().guild}}" readonly>
+    </fieldset>
+    <fieldset class="mb-3">
+      <label for="homepage" class="form-label">Homepage -
+        <a href="{{playerForm.homepageurl().value()}}" target="_blank">{{playerForm.homepageurl().value() }}</a></label>
+      <input type="text" class="form-control" id="homepage" [formField]="playerForm.homepageurl">
+    </fieldset>
+    <fieldset class="mb-3">
+      @if (playerForm.imageurl().value()) {
+        <p><img class="img-fluid" src="{{playerForm.imageurl().value() }}" alt="{{player().name}}'s Image"></p>
+      }
+      <label for="image_url" class="form-label">Image</label>
+      <input type="text" class="form-control" id="image_url" [formField]="playerForm.imageurl">
+    </fieldset>
+    <fieldset class="mb-3">
+      <label for="storyline" class="form-label">Storyline</label>
+      <textarea class="form-control" id="storyline" rows="13" [formField]="playerForm.storyline"></textarea>
+    </fieldset>
+    <div class="text-end">
+      <button type="submit" [disabled]="!this.playerForm().dirty()" class="btn btn-primary">Save</button>
+      <button type="reset" [disabled]="!this.playerForm().dirty()" class="btn btn-outline-secondary"
+              (click)="cancel()">Cancel</button>
+    </div>
+  </form>
+
+  <div class="faela-rule"></div>
+
+  <section>
+    <h2 class="faela-display">Family relations</h2>
+    <ul class="list-group mb-3">
+      @for (relation of player().familyvalues; track relation) {
+        <li class="list-group-item d-flex justify-content-between align-items-center"
+            (click)="setFamilyForm(relation)">
+          {{relation.description}} of {{relation.toname}}
+          <button type="button" class="close" aria-label="Delete" (click)="delete(relation)">
+            <i class="material-icons" aria-hidden="true">delete</i>
+          </button>
+        </li>
+      }
+    </ul>
+    <form (submit)="onSubmitFamily($event)" novalidate>
+      <fieldset class="mb-3">
+        <label for="toname" class="form-label">Name</label>
+        <input type="text" class="form-control" id="toname" [formField]="familyForm.toname">
+      </fieldset>
+      <fieldset class="mb-3">
+        <label for="relationdescription" class="form-label">Relation description</label>
+        <select class="form-select" id="relationdescription" [formField]="familyForm.description">
+          @for (description of getAllPossibleFamilyValues(); track description) {
+            <option>{{ description }}</option>
+          }
+        </select>
+      </fieldset>
+      <div class="text-end">
+        <button type="submit" [disabled]="!this.familyForm().dirty()" class="btn btn-primary">Save</button>
+      </div>
+    </form>
+  </section>
+</article>

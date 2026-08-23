@@ -1,0 +1,20 @@
+<#-- ENGINE SHELL (Tier P): the neutral fallback the website war renders when no site presentation corpus is
+     mounted (ADR-0004 Inv. 8b / M11 Track A3). Used only for template names the mounted corpus does not
+     define. Deliberately brand-free: no theme, no nav, no world text. -->
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Engine — no site presentation mounted</title>
+  <style>
+    body { margin: 0; font: 16px/1.5 system-ui, sans-serif; color: #222; background: #fafafa; }
+    main { max-width: 40rem; margin: 4rem auto; padding: 0 1.5rem; }
+    h1 { font-size: 1.4rem; font-weight: 600; }
+    code { background: #eee; padding: 0 .3em; border-radius: 3px; }
+    footer { margin-top: 3rem; font-size: .85rem; color: #666; }
+  </style>
+</head>
+<body>
+<main>

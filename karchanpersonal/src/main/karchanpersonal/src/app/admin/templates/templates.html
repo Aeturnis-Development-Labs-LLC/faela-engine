@@ -1,0 +1,102 @@
+<div class="container-fluid">
+  <div class="row row-content">
+    <!-- ============================ WORKSPACE ============================ -->
+    <div class="col-xs-12 col-xl-7 admin-workspace">
+
+      <header class="admin-workspace__header">
+        <div class="admin-workspace__title">
+          <h1 class="mb-0">
+            @if (mode() === 'create') {
+              New template
+            } @else if (mode() === 'browse') {
+              No template selected
+            } @else {
+              {{ templateModel().name || '(unnamed)' }}
+            }
+          </h1>
+        </div>
+      </header>
+
+      <div class="admin-workspace__actions" role="group" aria-label="Template actions">
+        @switch (mode()) {
+          @case ('edit') {
+            <button type="button" class="btn btn-primary" (click)="updateItem($event)">Save Changes</button>
+            <button type="button" class="btn btn-outline-secondary" (click)="cancel($event)">Revert</button>
+            <span class="admin-workspace__spacer"></span>
+            <button type="button" class="btn btn-outline-danger" (click)="deleteItem()">Delete Template…</button>
+          }
+          @case ('create') {
+            <button type="button" class="btn btn-primary" (click)="createItem($event)">Create Template</button>
+            <button type="button" class="btn btn-outline-secondary" (click)="cancel($event)">Cancel</button>
+          }
+          @default {
+            <p class="text-muted mb-0">Select a template from the list, or start a new one with <strong>+ New Template</strong>.</p>
+          }
+        }
+      </div>
+
+      @if (mode() !== 'browse') {
+        <nav class="nav nav-tabs admin-workspace__tabs" aria-label="Template sections">
+          <button type="button" class="nav-link" [class.active]="tab() === 'content'" (click)="tab.set('content')">Content</button>
+          <button type="button" class="nav-link" [class.active]="tab() === 'history'" (click)="tab.set('history')">History</button>
+        </nav>
+      }
+
+      <div class="admin-workspace__body" [hidden]="mode() === 'browse'">
+        <!-- CONTENT -->
+        <form novalidate [hidden]="tab() !== 'content'">
+          <fieldset class="form-group">
+            <label for="name">Name</label>
+            <input type="text" class="form-control" id="name" [formField]="form.name">
+            <small class="form-text text-muted">Kindly do not change it, unless you really need to — templates are loaded by name.</small>
+          </fieldset>
+          <fieldset class="form-group">
+            <label for="comment">Comment</label>
+            <input type="text" class="form-control" id="comment" [formField]="form.comment">
+          </fieldset>
+          <fieldset class="form-group">
+            <label for="content">Contents</label>
+            <textarea class="form-control template-source" id="content" rows="28" spellcheck="false" [formField]="form.content"></textarea>
+          </fieldset>
+        </form>
+
+        <!-- HISTORY: past versions + a diff view -->
+        <section [hidden]="tab() !== 'history'" aria-label="History">
+          <button type="button" class="btn btn-outline-secondary btn-sm mb-2" (click)="getHistory()">Get history</button>
+          <ag-grid-angular
+            style="width: 100%; height: 220px;"
+            [rowData]="history()"
+            [columnDefs]="colDefs"
+            [theme]="themeBalham"
+            (selectionChanged)="onHistorySelectionChanged($event)"
+            [rowSelection]="rowSelection"
+          />
+          <div class="my-2 d-flex gap-2">
+            <button type="button" class="btn btn-outline-secondary btn-sm" (click)="compareCurrent()">Compare with current</button>
+            <button type="button" class="btn btn-outline-secondary btn-sm" (click)="comparePrevious()">Compare with previous</button>
+          </div>
+          <ngx-unified-diff [class.ngx-diff-light-theme]="!isDark" [class.ngx-diff-dark-theme]="isDark"
+                            style="width: 100%" [before]="oldDocumentContents()"
+                            [after]="newDocumentContents()" [lineContextSize]="4"/>
+        </section>
+      </div>
+    </div>
+
+    <!-- ============================ BROWSER ============================ -->
+    <div class="col-xs-12 col-xl-5">
+      <div class="admin-browser__actions">
+        <button type="button" class="btn btn-primary" (click)="newRecord()">+ New Template</button>
+        <button type="button" class="btn btn-outline-secondary" (click)="refresh()">Refresh</button>
+      </div>
+      <ag-grid-angular
+        style="width: 100%; height: 640px;"
+        [rowData]="rowData"
+        [columnDefs]="colDefs"
+        (gridReady)="onGridReady($event)"
+        [theme]="themeBalham"
+        (selectionChanged)="onSelectionChanged($event)"
+        [rowSelection]="rowSelection"
+      />
+    </div>
+  </div>
+</div>

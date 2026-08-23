@@ -1,0 +1,115 @@
+{
+  "$schema": "./node_modules/@angular/cli/lib/config/schema.json",
+  "version": 1,
+  "cli": {
+    "packageManager": "npm",
+    "analytics": "29a0c108-bfa9-4f29-be89-9e71aa41d662"
+  },
+  "newProjectRoot": "projects",
+  "projects": {
+    "karchanpersonal": {
+      "projectType": "application",
+      "schematics": {},
+      "root": "",
+      "sourceRoot": "src",
+      "prefix": "app",
+      "architect": {
+        "build": {
+          "builder": "@angular/build:application",
+          "options": {
+            "outputPath": {
+              "base": "../webapp",
+              "browser": ""
+            },
+            "browser": "src/main.ts",
+            "tsConfig": "tsconfig.app.json",
+            "styles": [
+              "node_modules/bootstrap/dist/css/bootstrap.min.css",
+              "node_modules/@fontsource/eb-garamond/400.css",
+              "node_modules/@fontsource/eb-garamond/400-italic.css",
+              "node_modules/@fontsource/eb-garamond/600.css",
+              "node_modules/@fontsource/cormorant-garamond/500.css",
+              "node_modules/@fontsource/cormorant-garamond/600.css",
+              "node_modules/@fontsource/cormorant-garamond/700.css",
+              "src/faela-theme.css",
+              "src/styles.css",
+              "node_modules/material-icons/iconfont/material-icons.css",
+              "node_modules/ngx-diff/styles/default-theme.css"
+            ],
+            "polyfills": ["@angular/localize/init"]
+          },
+          "configurations": {
+            "production": {
+              "assets": [
+                {
+                  "glob": "**/*",
+                  "input": "public"
+                },
+                {
+                  "glob": "**/*",
+                  "input": "node_modules/@kolkov/angular-editor/assets/icons",
+                  "output": "assets/ae-icons/"
+                }
+              ],
+              "budgets": [
+                {
+                  "type": "initial",
+                  "maximumWarning": "850kb",
+                  "maximumError": "950kb"
+                },
+                {
+                  "type": "anyComponentStyle",
+                  "maximumWarning": "4kB",
+                  "maximumError": "8kB"
+                }
+              ],
+              "outputHashing": "all"
+            },
+            "development": {
+              "assets": [
+                {
+                  "glob": "**/*",
+                  "input": "public"
+                },
+                {
+                  "glob": "**/*",
+                  "input": "node_modules/@kolkov/angular-editor/assets/icons",
+                  "output": "assets/ae-icons/"
+                },
+                {
+                  "glob": "**/*",
+                  "input": "jsonstubs"
+                }
+              ],
+              "optimization": false,
+              "extractLicenses": false,
+              "sourceMap": true,
+              "fileReplacements": [
+                {
+                  "replace": "src/environments/environment.ts",
+                  "with": "src/environments/environment.development.ts"
+                }
+              ]
+            }
+          },
+          "defaultConfiguration": "production"
+        },
+        "serve": {
+          "builder": "@angular/build:dev-server",
+          "configurations": {
+            "production": {
+              "buildTarget": "karchanpersonal:build:production"
+            },
+            "development": {
+              "buildTarget": "karchanpersonal:build:development"
+            }
+          },
+          "defaultConfiguration": "development"
+        },
+        "test": {
+          "builder": "@angular/build:unit-test"
+        }
+      }
+    }
+  }
+}

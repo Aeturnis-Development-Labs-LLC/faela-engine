@@ -1,0 +1,96 @@
+# Faela — CONFORMANCE-WORLD engine stack (ADR-0004 Phase 2c.3, Invariant 8c proof).
+#
+# Boots the engine against a world-empty store (schema + engine bootstrap ONLY,
+# db/devfixture and db/site are deliberately NOT mounted) and points the ContentLoader at the
+# engine-owned conformance world (./conformance-world, see its README). This is
+# the substitute-world proof: a world the engine has never heard of — no Faela
+# material whatsoever — installs through the contract and is playable, with no
+# engine code change. The expected result:
+#   * engineState = READY, worldState = READY, world.worldId = "conformance"
+#   * tools/conformance/verify.sh registers an actor and exercises
+#     look / move / say / get / drop / emote / Behavior over REST (the 8c gate)
+#
+# Self-contained and throwaway: its OWN project name, DB volume and host ports
+# (8082 / 3308), so it runs alongside compose.yaml and compose.worldempty.yaml:
+#   mvn -pl karchan,karchangame,karchanpersonal -am package -DskipTests
+#   docker compose -f compose.conformance.yaml up -d --build
+#   tools/conformance/verify.sh
+#   docker compose -f compose.conformance.yaml down -v
+#
+# The db/app service definitions mirror compose.yaml; keep them in sync (only the
+# flyway locations, names, volume, host ports and the world mount differ).
+
+name: faela-conformance
+
+services:
+  db:
+    image: mariadb:11.4
+    container_name: faela-conformance-db
+    environment:
+      MARIADB_ROOT_PASSWORD: secret
+      MARIADB_DATABASE: mmud
+    ports:
+      - "3308:3306"
+    volumes:
+      - faela-conformance-db-data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+      start_period: 30s
+
+  # One-shot: schema + engine bootstrap ONLY. The world arrives via the loader.
+  flyway:
+    image: flyway/flyway:11
+    container_name: faela-conformance-flyway
+    depends_on:
+      db:
+        condition: service_healthy
+    command:
+      - -url=jdbc:mariadb://db:3306/mmud
+      - -user=root
+      - -password=secret
+      - -locations=filesystem:/flyway/sql/migration,filesystem:/flyway/sql/bootstrap
+      - -connectRetries=10
+      - -placeholderReplacement=false
+      - migrate
+    volumes:
+      - ./db/migration:/flyway/sql/migration:ro
+      - ./db/bootstrap:/flyway/sql/bootstrap:ro
+
+  app:
+    build:
+      context: .
+      dockerfile: docker/payara/Dockerfile
+    container_name: faela-conformance-app
+    depends_on:
+      db:
+        condition: service_healthy
+      flyway:
+        condition: service_completed_successfully
+    environment:
+      FAELA_JWT_SECRET_KEY: "REPLACE_WITH_A_REAL_SECRET_KEY_IN_PRODUCTION"
+      FAELA_LOCALHOST_IP: "127.0.0.1"
+      FAELA_VERSION: "2026.8.0"
+      FAELA_COOKIE_SECURE: "false"
+      FAELA_ALTERNATIVE_DOCROOT: "/opt/payara/altdocroot"
+      # The engine-owned conformance world (Inv. 8c). Mounted read-only below;
+      # it lives in the engine tree (NOT under world/, which is Tier-W).
+      FAELA_WORLD_PATH: "/opt/payara/conformance-world"
+    volumes:
+      - ./conformance-world:/opt/payara/conformance-world:ro
+    ports:
+      - "8082:8080"
+    command:
+      - --addlibs
+      - /opt/payara/mariadb.jar
+      - --postbootcommandfile
+      - /opt/payara/postboot.asadmin
+      - --deploymentDir
+      - /opt/payara/deployments
+      - --port
+      - "8080"
+
+volumes:
+  faela-conformance-db-data:

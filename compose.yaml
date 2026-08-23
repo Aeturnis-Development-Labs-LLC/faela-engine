@@ -1,0 +1,119 @@
+# Faela engine — the PUBLIC default stack (ADR-0004 Inv. 8b; M11 Track A3).
+#
+# `docker compose -f compose.yaml up` starts MariaDB and runs Flyway with the
+# versioned schema (db/migration), the engine-bootstrap allowlist (db/bootstrap —
+# the operator floor, present in every environment) and the throwaway dev accounts
+# (db/devfixture), then Payara Micro with the built WARs. NO world and NO site
+# corpus: the engine boots engineState=READY / worldState=NOT_LOADED, the website
+# renders the neutral engine shell, the app and API work, gameplay answers 503.
+# That is a supported state — a clean public checkout must reach it.
+#
+# To PLAY on this profile, mount a world: compose.conformance.yaml runs the
+# engine-owned conformance world. The private Faela development stack is this
+# file PLUS compose.override.yaml (auto-merged by a plain `docker compose up`):
+# the Faela site corpus (db/site) and the Faela dev world (./world). The
+# world-empty proof profile (compose.worldempty.yaml) is this file without the
+# dev accounts, on its own ports.
+#
+# The `app` service runs Payara Micro 7 (Jakarta EE 11, JDK 25) with the built
+# WARs. Build the WARs first from the repo root:
+#   mvn -pl karchan,karchangame,karchanpersonal -am package -DskipTests
+# then `docker compose up --build`.
+#
+# Dev-only: ships throwaway credentials, a throwaway JWT key, and the db/devfixture
+# accounts. A production compose would drop the db/devfixture location (keeping
+# db/migration + db/bootstrap) and inject real secrets via the environment.
+
+name: faela
+
+services:
+  db:
+    image: mariadb:11.4
+    container_name: faela-db
+    environment:
+      MARIADB_ROOT_PASSWORD: secret
+      MARIADB_DATABASE: mmud
+    ports:
+      - "3306:3306"
+    volumes:
+      - faela-db-data:/var/lib/mysql
+    healthcheck:
+      # healthcheck.sh ships with the mariadb image
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+      start_period: 30s
+
+  # One-shot: applies the schema + dev seed, then exits 0.
+  flyway:
+    image: flyway/flyway:11
+    container_name: faela-flyway
+    depends_on:
+      db:
+        condition: service_healthy
+    command:
+      - -url=jdbc:mariadb://db:3306/mmud
+      - -user=root
+      - -password=secret
+      - -locations=filesystem:/flyway/sql/migration,filesystem:/flyway/sql/bootstrap,filesystem:/flyway/sql/devfixture
+      - -connectRetries=10
+      # The template seed contains FreeMarker ${...} expressions; Flyway would try to
+      # resolve those as its own placeholders. No migration uses Flyway placeholders.
+      - -placeholderReplacement=false
+      - migrate
+    volumes:
+      - ./db/migration:/flyway/sql/migration:ro
+      - ./db/bootstrap:/flyway/sql/bootstrap:ro
+      # Dev fixture accounts (Tier P throwaway accounts, password 'secret'). The Faela
+      # site corpus (db/site) and world (./world) are private: compose.override.yaml.
+      - ./db/devfixture:/flyway/sql/devfixture:ro
+
+  # Payara Micro 7 serving the karchan (/), karchangame (/faela-game) and
+  # faela-app (/faela-app, the merged player+deputy Angular SPA) wars. Player
+  # images (/images/player/*) are served by the karchan war since M8 folded in
+  # the former karchanimages war. Waits for the DB and for Flyway to
+  # finish, then creates the jdbc/mmud pool via the postboot file and deploys.
+  app:
+    build:
+      context: .
+      dockerfile: docker/payara/Dockerfile
+    container_name: faela-app
+    depends_on:
+      db:
+        condition: service_healthy
+      flyway:
+        condition: service_completed_successfully
+    environment:
+      # MicroProfile Config keys (read via @ConfigProperty). Dev values only.
+      FAELA_JWT_SECRET_KEY: "REPLACE_WITH_A_REAL_SECRET_KEY_IN_PRODUCTION"
+      FAELA_LOCALHOST_IP: "127.0.0.1"
+      FAELA_VERSION: "2026.8.0"
+      # This dev stack serves plain HTTP, so cookies must NOT be marked Secure
+      # (a Secure cookie is never sent, and a Secure deletion is ignored, over
+      # HTTP — login/logout would silently break). Production runs HTTPS and
+      # leaves this unset so cookies default to Secure.
+      FAELA_COOKIE_SECURE: "false"
+      # FAELA_REDIRECT_URL is intentionally unset: it forces an HTTP->HTTPS
+      # redirect of every website request (to the URL's root), which is for
+      # production TLS termination, not a local plain-HTTP dev stack.
+      # karchan's payara-web.xml maps /images, /sound, ... to this dir; it must
+      # exist in the image (created empty in docker/payara/Dockerfile).
+      FAELA_ALTERNATIVE_DOCROOT: "/opt/payara/altdocroot"
+      # FAELA_WORLD_PATH is deliberately NOT set here: with no world located the
+      # engine boots WorldState=NOT_LOADED. compose.override.yaml (private dev) and
+      # compose.conformance.yaml set it and mount a world (ADR-0004).
+    ports:
+      - "8080:8080"
+    command:
+      - --addlibs
+      - /opt/payara/mariadb.jar
+      - --postbootcommandfile
+      - /opt/payara/postboot.asadmin
+      - --deploymentDir
+      - /opt/payara/deployments
+      - --port
+      - "8080"
+
+volumes:
+  faela-db-data:

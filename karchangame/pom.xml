@@ -1,0 +1,141 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+  <modelVersion>4.0.0</modelVersion>
+  <parent>
+    <artifactId>faela-parent</artifactId>
+    <groupId>dev.faela</groupId>
+    <version>${revision}</version>
+  </parent>
+
+  <artifactId>faela-game</artifactId>
+  <packaging>war</packaging>
+
+  <name>faela-game</name>
+
+  <dependencies>
+    <dependency>
+      <groupId>dev.faela</groupId>
+      <artifactId>faela-entities</artifactId>
+      <version>${karchan.version}</version>
+      <type>jar</type>
+    </dependency>
+    <!-- Shared org.karchan.security package (JWT, remember-me, revocation store,
+         Roles, Jsonb (de)serializers). See faela-security/pom.xml. -->
+    <dependency>
+      <groupId>dev.faela</groupId>
+      <artifactId>faela-security</artifactId>
+      <version>${karchan.version}</version>
+    </dependency>
+    <dependency>
+      <groupId>org.eclipse.microprofile</groupId>
+      <artifactId>microprofile</artifactId>
+      <version>${microprofile.version}</version>
+      <type>pom</type>
+      <scope>provided</scope>
+    </dependency>
+    <!-- used for EclipseLink extentions, for example Customizer/QueryHints -->
+    <dependency>
+      <groupId>org.eclipse.persistence</groupId>
+      <artifactId>org.eclipse.persistence.jpa</artifactId>
+      <version>${eclipselink.version}</version>
+      <scope>provided</scope>
+    </dependency>
+    <dependency>
+      <groupId>io.jsonwebtoken</groupId>
+      <artifactId>jjwt-api</artifactId>
+      <version>${jsonwebtoken.version}</version>
+    </dependency>
+    <dependency>
+      <groupId>io.jsonwebtoken</groupId>
+      <artifactId>jjwt-impl</artifactId>
+      <version>${jsonwebtoken.version}</version>
+    </dependency>
+    <dependency>
+      <groupId>org.assertj</groupId>
+      <artifactId>assertj-core</artifactId>
+      <version>${assertj.version}</version>
+      <scope>test</scope>
+    </dependency>
+    <dependency>
+      <groupId>org.testng</groupId>
+      <artifactId>testng</artifactId>
+      <version>${testng.version}</version>
+      <scope>test</scope>
+    </dependency>
+    <dependency>
+      <groupId>jakarta.platform</groupId>
+      <artifactId>jakarta.jakartaee-web-api</artifactId>
+      <version>${jakartaee.version}</version>
+      <scope>provided</scope>
+    </dependency>
+    <dependency>
+      <groupId>com.google.guava</groupId>
+      <artifactId>guava</artifactId>
+      <version>${guava.version}</version>
+    </dependency>
+    <dependency>
+      <groupId>jakarta.xml.bind</groupId>
+      <artifactId>jakarta.xml.bind-api</artifactId>
+      <version>${jakarta-xml-bind.version}</version>
+    </dependency>
+    <dependency>
+      <groupId>org.mockito</groupId>
+      <artifactId>mockito-core</artifactId>
+      <version>${mockito.version}</version>
+      <scope>test</scope>
+    </dependency>
+    <dependency>
+      <groupId>org.graalvm.polyglot</groupId>
+      <artifactId>polyglot</artifactId>
+      <version>${graaljs.version}</version>
+    </dependency>
+    <dependency>
+      <groupId>org.graalvm.polyglot</groupId>
+      <artifactId>js</artifactId>
+      <version>${graaljs.version}</version>
+      <type>pom</type>
+    </dependency>
+    <!-- in order to go from json to Object and vice versa in unit tests. -->
+    <dependency>
+      <groupId>org.eclipse</groupId>
+      <artifactId>yasson</artifactId>
+      <version>${jasson.version}</version>
+      <scope>test</scope>
+    </dependency>
+  </dependencies>
+
+  <build>
+    <plugins>
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-war-plugin</artifactId>
+        <configuration>
+          <failOnMissingWebXml>true</failOnMissingWebXml>
+        </configuration>
+      </plugin>
+      <!--
+        Make the test run hermetic. The suite has two environment assumptions that
+        fail on a clean CI runner (version inherited from the parent):
+          1. Player logfiles are written to Constants.getMudfilepath() =
+             ${mmud.base.path}/temp, defaulting to ${user.home}/temp, which does
+             not exist on CI. Point it at target/test-classes, where the committed
+             src/test/resources/temp/ dir is copied before tests run.
+          2. DateTimeTest asserts epoch values that only hold in the server's
+             timezone (Europe/Amsterdam, UTC+1); the runner is UTC. Pin it.
+        Both are pre-existing test-hermeticity issues; a proper rewrite is Milestone 7.
+      -->
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-surefire-plugin</artifactId>
+        <configuration>
+          <argLine>-Duser.timezone=Europe/Amsterdam</argLine>
+          <systemPropertyVariables>
+            <mmud.base.path>${project.build.testOutputDirectory}</mmud.base.path>
+          </systemPropertyVariables>
+        </configuration>
+      </plugin>
+    </plugins>
+  </build>
+
+</project>

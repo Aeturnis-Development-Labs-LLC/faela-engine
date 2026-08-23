@@ -1,0 +1,11 @@
+{
+  "worldId": "conformance",
+  "contentVersion": "1.0.0",
+  "requires": {
+    "worldContractVersion": 1,
+    "behaviorApiVersions": [2],
+    "rulePacks": {}
+  },
+  "inventory": ["geography", "vocabulary", "characters", "items", "behaviors"],
+  "spawnRoom": "hall"
+}

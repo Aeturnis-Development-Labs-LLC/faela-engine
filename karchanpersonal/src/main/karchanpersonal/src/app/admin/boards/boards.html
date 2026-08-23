@@ -1,0 +1,140 @@
+<div class="container-fluid">
+  <div class="row row-content">
+    <!-- ============================ WORKSPACE ============================ -->
+    <div class="col-xs-12 col-xl-7 admin-workspace">
+
+      <header class="admin-workspace__header">
+        <div class="admin-workspace__title">
+          <h1 class="mb-0">
+            @if (mode() === 'create') {
+              New board
+            } @else if (mode() === 'browse') {
+              No board selected
+            } @else {
+              {{ boardModel().name || '(unnamed)' }}
+            }
+          </h1>
+          @if (mode() === 'edit' && item().id != null) {
+            <span class="admin-workspace__id">Board #{{ item().id }}</span>
+          }
+        </div>
+        @if (mode() !== 'browse') {
+          <dl class="admin-workspace__meta">
+            <div><dt>Owner</dt><dd>{{ boardModel().owner || '—' }}</dd></div>
+          </dl>
+        }
+      </header>
+
+      <div class="admin-workspace__actions" role="group" aria-label="Board actions">
+        @switch (mode()) {
+          @case ('edit') {
+            <button type="button" class="btn btn-primary" (click)="updateItem($event)">Save Changes</button>
+            <button type="button" class="btn btn-outline-secondary" (click)="cancel($event)">Revert</button>
+            <span class="admin-workspace__spacer"></span>
+            <button type="button" class="btn btn-outline-danger" (click)="deleteItem()">Delete Board…</button>
+          }
+          @case ('create') {
+            <button type="button" class="btn btn-primary" (click)="createItem($event)">Create Board</button>
+            <button type="button" class="btn btn-outline-secondary" (click)="cancel($event)">Cancel</button>
+          }
+          @default {
+            <p class="text-muted mb-0">Select a board from the list, or start a new one with <strong>+ New Board</strong>.</p>
+          }
+        }
+      </div>
+
+      @if (mode() !== 'browse') {
+        <nav class="nav nav-tabs admin-workspace__tabs" aria-label="Board sections">
+          <button type="button" class="nav-link" [class.active]="tab() === 'overview'" (click)="tab.set('overview')">Overview</button>
+          <button type="button" class="nav-link" [class.active]="tab() === 'messages'" (click)="tab.set('messages')">Messages</button>
+        </nav>
+      }
+
+      <div class="admin-workspace__body" [hidden]="mode() === 'browse'">
+        <!-- OVERVIEW -->
+        <form novalidate [hidden]="tab() !== 'overview'">
+          @if (mode() === 'create') {
+            <fieldset class="form-group">
+              <label for="id">Board id</label>
+              <input type="number" class="form-control" id="id" [formField]="form.id">
+              <small class="form-text text-muted">Leave blank to auto-assign the next free id.</small>
+            </fieldset>
+          }
+          <fieldset class="form-group">
+            <label for="name">Name</label>
+            <input type="text" class="form-control" id="name" [formField]="form.name">
+          </fieldset>
+          <fieldset class="form-group">
+            <label for="description">Description</label>
+            <textarea class="form-control" id="description" rows="10" [formField]="form.description"></textarea>
+          </fieldset>
+          <fieldset class="form-group">
+            <label for="room">Room
+              @if (boardModel().room !== null) {
+                <a class="ms-2" [routerLink]="[roomsRoute, boardModel().room]">Open #{{ boardModel().room }}</a>
+              }
+            </label>
+            <input type="number" class="form-control" id="room" [formField]="form.room">
+          </fieldset>
+          <fieldset class="form-group">
+            <label for="owner">Owner</label>
+            <input type="text" class="form-control" id="owner" [formField]="form.owner">
+          </fieldset>
+        </form>
+
+        <!-- MESSAGES: moderation of posts on this board -->
+        <section [hidden]="tab() !== 'messages'" aria-label="Messages">
+          @if (boardmessage().id != null) {
+            <div class="card mb-3">
+              <div class="card-header">Message #{{ boardmessage().id }} — {{ boardmessage().name }} · {{ boardmessage().posttime }}</div>
+              <div class="card-body">
+                <textarea class="form-control" rows="8" [value]="boardmessage().message" readonly></textarea>
+              </div>
+            </div>
+          }
+          <table class="table table-sm table-hover">
+            <thead>
+            <tr>
+              <th scope="col">Id</th>
+              <th scope="col">Name</th>
+              <th scope="col">Posttime</th>
+              <th scope="col">Removed</th>
+              <th scope="col">Offensive</th>
+              <th scope="col">Pinned</th>
+            </tr>
+            </thead>
+            <tbody>
+              @for (boardmessage of boardmessages(); track boardmessage.id) {
+                <tr (click)="setBoardmessage(boardmessage)">
+                  <td>{{ boardmessage.id }}</td>
+                  <td>{{ boardmessage.name }}</td>
+                  <td>{{ boardmessage.posttime }}</td>
+                  <td><input type="checkbox" class="form-check-input" (click)="removeMessage(boardmessage)" [checked]="boardmessage.removed"></td>
+                  <td><input type="checkbox" class="form-check-input" (click)="offensiveMessage(boardmessage)" [checked]="boardmessage.offensive"></td>
+                  <td><input type="checkbox" class="form-check-input" (click)="pinMessage(boardmessage)" [checked]="boardmessage.pinned"></td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </section>
+      </div>
+    </div>
+
+    <!-- ============================ BROWSER ============================ -->
+    <div class="col-xs-12 col-xl-5">
+      <div class="admin-browser__actions">
+        <button type="button" class="btn btn-primary" (click)="newRecord()">+ New Board</button>
+        <button type="button" class="btn btn-outline-secondary" (click)="refresh()">Refresh</button>
+      </div>
+      <ag-grid-angular
+        style="width: 100%; height: 640px;"
+        [rowData]="rowData"
+        [columnDefs]="colDefs"
+        (gridReady)="onGridReady($event)"
+        [theme]="themeBalham"
+        (selectionChanged)="onSelectionChanged($event)"
+        [rowSelection]="rowSelection"
+      />
+    </div>
+  </div>
+</div>

@@ -1,0 +1,13 @@
+.code-editor__host {
+  border: 1px solid var(--bs-border-color);
+  border-radius: 0.375rem;
+  overflow: hidden;
+}
+
+.code-editor__host .cm-editor {
+  max-height: 60vh;
+}
+
+.code-editor__host .cm-scroller {
+  overflow: auto;
+}

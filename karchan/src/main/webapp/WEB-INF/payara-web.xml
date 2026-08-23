@@ -1,0 +1,13 @@
+<!DOCTYPE payara-web-app PUBLIC "-//Payara.fish//DTD Payara Server 7 Servlet 6.1//EN" "https://raw.githubusercontent.com/payara/Payara-Documentation/main-7/docs/modules/ROOT/pages/Appendix/Schemas/payara-web-app_6_1-0.dtd">
+<payara-web-app error-url="">
+  <context-root>/</context-root>
+  <property name="alternatedocroot_1" value="from=/images/* dir=${MPCONFIG=faela.alternative.docroot}/"/>
+  <property name="alternatedocroot_2" value="from=/sound/* dir=${MPCONFIG=faela.alternative.docroot}/"/>
+  <property name="alternatedocroot_3" value="from=/animations/* dir=${MPCONFIG=faela.alternative.docroot}/"/>
+  <property name="alternatedocroot_4" value="from=/karchandocs/* dir=${MPCONFIG=faela.alternative.docroot}/"/>
+  <property name="alternatedocroot_5" value="from=/javascripts/* dir=${MPCONFIG=faela.alternative.docroot}/"/>
+  <property name="alternatedocroot_6" value="from=/.well-known/* dir=${MPCONFIG=faela.alternative.docroot}/"/>
+  <!-- M11 A2: the site presentation mount (theme CSS, brand, fonts, the book's client script) — Tier-W,
+       mounted at runtime (site/docroot), never inside the war. Absent = 404s, never 500s. -->
+  <property name="alternatedocroot_7" value="from=/site/* dir=${MPCONFIG=faela.alternative.docroot}/"/>
+</payara-web-app>

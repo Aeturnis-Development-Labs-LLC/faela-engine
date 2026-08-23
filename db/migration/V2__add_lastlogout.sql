@@ -1,0 +1,12 @@
+-- Milestone 3, Task 4 — per-user session revocation.
+--
+-- The remember-me login is a stateless JWT, so before this there was no way to
+-- revoke it: "log out" only tried (and failed) to clear the cookie, and the token
+-- stayed valid for its full 24h in both wars. This column records the instant a
+-- player last revoked their sessions (logout, or a future forced revoke). A token
+-- is rejected when its `iat` (issued-at) is strictly before `lastlogout`, so
+-- logging out invalidates every outstanding token for that player at once.
+--
+-- Written from the application clock (never SQL NOW()) at second granularity so it
+-- compares cleanly against the JWT `iat`. NULL means "never revoked".
+ALTER TABLE mm_usertable ADD COLUMN lastlogout DATETIME NULL;

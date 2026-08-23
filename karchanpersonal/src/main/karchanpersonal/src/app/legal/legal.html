@@ -1,0 +1,14 @@
+<article class="faela-surface-page container">
+  <header class="faela-page-head">
+    <h1 class="faela-display">{{ title() }}</h1>
+    <p class="faela-label">Faela</p>
+  </header>
+  <div class="faela-rule--center"><span class="faela-star"></span></div>
+  <div class="faela-prose">
+    <p>{{ blurb() }}</p>
+    @if (email()) {
+      <p>Reach us at <a href="mailto:{{ email() }}">{{ email() }}</a>.</p>
+    }
+    <p class="faela-legal-note">This page is a placeholder and will be completed before Faela opens to the public.</p>
+  </div>
+</article>

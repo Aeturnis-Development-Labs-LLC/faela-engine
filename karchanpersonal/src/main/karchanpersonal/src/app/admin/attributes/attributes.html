@@ -1,0 +1,54 @@
+<div class="container-fluid attributes-page">
+  <header class="admin-page-header">
+    <h1>Attributes</h1>
+    <p class="text-muted mb-0">Search game attributes by name across every object (characters, rooms, items).
+      Enter a name to list the matching attributes, then select one to edit.</p>
+  </header>
+
+  <form novalidate class="attributes-search">
+    <label for="attr-search" class="form-label">Attribute name</label>
+    <input id="attr-search" type="text" class="form-control" placeholder="e.g. faela.beacon_lit"
+           [formField]="searchForm" #searchname (keyup.enter)="getItems()" (blur)="getItems()">
+  </form>
+
+  <div class="row row-content">
+    <div class="col-xs-12 col-xl-7">
+      <ag-grid-angular
+        style="width: 100%; height: 550px;"
+        [rowData]="rowData"
+        [columnDefs]="colDefs"
+        (gridReady)="onGridReady($event)"
+        [theme]="themeBalham"
+        (selectionChanged)="onSelectionChanged($event)"
+        [rowSelection]="rowSelection"
+      />
+    </div>
+    <div class="col-xs-12 col-xl-5">
+      <h2 class="h5">{{ attributeModel().name ? 'Attribute: ' + attributeModel().name : 'Select an attribute' }}</h2>
+      <form novalidate>
+        <fieldset class="form-group">
+          <label for="id">Id</label>
+          <input type="number" class="form-control" id="id" [formField]="form.id">
+        </fieldset>
+        <fieldset class="form-group">
+          <label for="name">Name</label>
+          <input type="text" class="form-control" id="name" [formField]="form.name">
+        </fieldset>
+        <fieldset class="form-group">
+          <label for="value">Value</label>
+          <input type="text" class="form-control" id="value" [formField]="form.value">
+        </fieldset>
+        <fieldset class="form-group">
+          <label for="valueType">Type</label>
+          <input type="text" class="form-control" id="valueType" [formField]="form.valueType">
+        </fieldset>
+        <div class="text-right">
+          <button type="submit" class="mx-1 btn btn-primary" (click)="updateItem($event)">Update</button>
+          <button type="submit" class="mx-1 btn btn-primary" (click)="createItem($event)">Create</button>
+          <button type="button" class="mx-1 btn btn-outline-danger" (click)="deleteItem()">Delete</button>
+          <button type="reset" class="mx-1 btn btn-outline-secondary" (click)="cancel($event)">Cancel</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,86 @@
+/* /admin operational home. Groups the admin surface by deputy workflow instead of exposing a
+   flat table list. Uses Bootstrap 5.3 theme variables so it follows the app's dark/light mode. */
+
+.admin-home {
+  max-width: 72rem;
+  padding-top: 1rem;
+}
+
+.admin-home__header {
+  margin-bottom: 1.5rem;
+}
+
+.admin-home__quick {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+  padding: 0.75rem 0 1.5rem;
+  border-bottom: 1px solid var(--bs-border-color);
+  margin-bottom: 1.5rem;
+}
+
+.admin-home__quick-label {
+  color: var(--bs-secondary-color);
+  font-size: 0.8rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.admin-home__groups {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr));
+  gap: 1.25rem;
+}
+
+.admin-home__group {
+  border: 1px solid var(--bs-border-color);
+  border-radius: 0.5rem;
+  padding: 1rem 1.25rem 1.25rem;
+  background: var(--bs-body-bg);
+}
+
+.admin-home__group-title {
+  font-size: 0.8rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--bs-secondary-color);
+  margin: 0 0 0.75rem;
+}
+
+.admin-home__links {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.admin-home__link {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.4rem 0.5rem;
+  border-radius: 0.35rem;
+  text-decoration: none;
+  color: var(--bs-body-color);
+}
+
+.admin-home__link:hover,
+.admin-home__link:focus-visible {
+  background: var(--bs-tertiary-bg);
+  color: var(--bs-body-color);
+}
+
+.admin-home__link-label {
+  font-weight: 500;
+}
+
+.admin-home__link-aka {
+  color: var(--bs-secondary-color);
+  font-size: 0.8rem;
+}

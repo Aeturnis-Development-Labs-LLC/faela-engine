@@ -1,0 +1,19 @@
+# Keep the Payara build context small. Only the karchan/karchangame WARs, the
+# faela-app WAR, and docker/ are needed; everything heavy or irrelevant is excluded.
+.git
+**/node_modules
+**/.angular
+karchanadmin
+# karchanpersonal is huge (Angular source + an installed node under target/), but its
+# faela-app.war IS deployed, so exclude everything under it EXCEPT that one WAR.
+karchanpersonal/*
+!karchanpersonal/target
+karchanpersonal/target/*
+!karchanpersonal/target/faela-app.war
+tools
+docs
+db
+scratchpad
+*.md
+# source trees aren't needed (we COPY the prebuilt WARs), but keep target/
+**/src

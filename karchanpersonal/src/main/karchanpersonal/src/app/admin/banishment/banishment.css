@@ -1,0 +1,8 @@
+/* Banishment: a moderation dashboard of sub-tables (not a workspace screen), given a consistent
+   header so it reads like the rest of the admin surface. */
+
+.admin-page-header {
+  padding-bottom: 0.75rem;
+  margin-bottom: 1rem;
+  border-bottom: 1px solid var(--bs-border-color);
+}

@@ -1,0 +1,20 @@
+<fieldset class="form-group entity-picker">
+  <label class="entity-picker__label" [attr.for]="listId + '-input'">{{ label() }}</label>
+  <div class="entity-picker__row">
+    <input type="number" class="form-control entity-picker__input" [id]="listId + '-input'"
+           [attr.list]="listId" [value]="value()" [placeholder]="placeholder()" (input)="onInput($event)">
+    <datalist [id]="listId">
+      @for (option of options(); track option.id) {
+        <option [value]="option.id" [attr.label]="option.label"></option>
+      }
+    </datalist>
+    @if (value() !== null && openRoute()) {
+      <a class="btn btn-sm btn-outline-secondary entity-picker__open" [routerLink]="[openRoute(), value()]">Open</a>
+    }
+  </div>
+  @if (value() !== null) {
+    <small class="form-text text-muted">
+      #{{ value() }}@if (resolved()) { — {{ resolved() }} } @else { — (not found in list) }
+    </small>
+  }
+</fieldset>

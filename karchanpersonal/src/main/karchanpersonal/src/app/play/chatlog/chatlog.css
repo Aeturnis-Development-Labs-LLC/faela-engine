@@ -1,0 +1,16 @@
+/* Chronicle chrome (M10 Task 2). Tokens only. */
+
+.chronicle-controls {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.4rem;
+  margin: 0.6rem 0 0.4rem;
+}
+
+.chronicle-body {
+  font-size: 0.98rem;
+  color: var(--faela-ink);
+}
+.chronicle-body:empty {
+  display: none;
+}

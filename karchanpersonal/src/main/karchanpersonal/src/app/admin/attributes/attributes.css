@@ -1,0 +1,13 @@
+/* Attributes: a search-by-name browser (not a workspace screen), given a consistent header and a
+   labelled search field so it reads like the rest of the admin surface. */
+
+.admin-page-header {
+  padding-bottom: 0.75rem;
+  margin-bottom: 1rem;
+  border-bottom: 1px solid var(--bs-border-color);
+}
+
+.attributes-search {
+  max-width: 30rem;
+  margin-bottom: 1rem;
+}

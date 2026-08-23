@@ -1,0 +1,92 @@
+# Faela — WORLD-EMPTY engine stack (ADR-0004 Phase 2a, Invariant 8b proof).
+#
+# Stands up the engine against a database that has the schema (db/migration) and
+# the engine-bootstrap allowlist (db/bootstrap) but NO dev fixture and NO site corpus (db/devfixture / db/site are
+# deliberately NOT mounted). The expected, healthy result:
+#   * engineState = READY, worldState = NOT_LOADED  (GET /public/worldstatus)
+#   * gameplay (POST /game/{name}/enter|play) -> 503 (the slice-1 gate)
+#   * admin auth + health/status endpoints remain functional
+#   * the DB is genuinely world-empty: the only room is the reserved '(engine)'
+#     holding room; zero Tier-W rows.
+#
+# It is a self-contained, throwaway stack: its OWN project name, DB volume, and
+# host ports (8081), so it runs alongside the seeded compose.yaml stack without
+# colliding. Run it, capture the 8b evidence, then tear it down:
+#   mvn -pl karchan,karchangame,karchanpersonal -am package -DskipTests
+#   docker compose -f compose.worldempty.yaml up -d --build
+#   ...verify...
+#   docker compose -f compose.worldempty.yaml down -v
+#
+# The db/app service definitions mirror compose.yaml; keep them in sync (only the
+# flyway locations, names, volume, and host port differ).
+
+name: faela-empty
+
+services:
+  db:
+    image: mariadb:11.4
+    container_name: faela-empty-db
+    environment:
+      MARIADB_ROOT_PASSWORD: secret
+      MARIADB_DATABASE: mmud
+    ports:
+      - "3307:3306"
+    volumes:
+      - faela-empty-db-data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+      start_period: 30s
+
+  # One-shot: schema + engine bootstrap ONLY. db/devfixture / db/site are not
+  # mounted, so the engine boots world-empty.
+  flyway:
+    image: flyway/flyway:11
+    container_name: faela-empty-flyway
+    depends_on:
+      db:
+        condition: service_healthy
+    command:
+      - -url=jdbc:mariadb://db:3306/mmud
+      - -user=root
+      - -password=secret
+      - -locations=filesystem:/flyway/sql/migration,filesystem:/flyway/sql/bootstrap
+      - -connectRetries=10
+      - -placeholderReplacement=false
+      - migrate
+    volumes:
+      - ./db/migration:/flyway/sql/migration:ro
+      - ./db/bootstrap:/flyway/sql/bootstrap:ro
+
+  app:
+    build:
+      context: .
+      dockerfile: docker/payara/Dockerfile
+    container_name: faela-empty-app
+    depends_on:
+      db:
+        condition: service_healthy
+      flyway:
+        condition: service_completed_successfully
+    environment:
+      FAELA_JWT_SECRET_KEY: "REPLACE_WITH_A_REAL_SECRET_KEY_IN_PRODUCTION"
+      FAELA_LOCALHOST_IP: "127.0.0.1"
+      FAELA_VERSION: "2026.8.0"
+      FAELA_COOKIE_SECURE: "false"
+      FAELA_ALTERNATIVE_DOCROOT: "/opt/payara/altdocroot"
+    ports:
+      - "8081:8080"
+    command:
+      - --addlibs
+      - /opt/payara/mariadb.jar
+      - --postbootcommandfile
+      - /opt/payara/postboot.asadmin
+      - --deploymentDir
+      - /opt/payara/deployments
+      - --port
+      - "8080"
+
+volumes:
+  faela-empty-db-data:

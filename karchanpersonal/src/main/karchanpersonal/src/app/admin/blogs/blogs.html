@@ -1,0 +1,77 @@
+<div class="container-fluid">
+  <div class="row row-content">
+    <!-- ============================ WORKSPACE ============================ -->
+    <div class="col-xs-12 col-xl-7 admin-workspace">
+
+      <header class="admin-workspace__header">
+        <div class="admin-workspace__title">
+          <h1 class="mb-0">
+            @if (mode() === 'create') {
+              New blog post
+            } @else if (mode() === 'browse') {
+              No post selected
+            } @else {
+              {{ blogModel().title || '(untitled)' }}
+            }
+          </h1>
+          @if (mode() === 'edit' && item().id != null) {
+            <span class="admin-workspace__id">Post #{{ item().id }}</span>
+          }
+        </div>
+      </header>
+
+      <div class="admin-workspace__actions" role="group" aria-label="Blog actions">
+        @switch (mode()) {
+          @case ('edit') {
+            <button type="button" class="btn btn-primary" (click)="updateItem($event)">Save Changes</button>
+            <button type="button" class="btn btn-outline-secondary" (click)="cancel($event)">Revert</button>
+            <span class="admin-workspace__spacer"></span>
+            <button type="button" class="btn btn-outline-danger" (click)="deleteItem()">Delete Post…</button>
+          }
+          @case ('create') {
+            <button type="button" class="btn btn-primary" (click)="createItem($event)">Create Post</button>
+            <button type="button" class="btn btn-outline-secondary" (click)="cancel($event)">Cancel</button>
+          }
+          @default {
+            <p class="text-muted mb-0">Select a blog post from the list, or start a new one with <strong>+ New Post</strong>.</p>
+          }
+        }
+      </div>
+
+      <div class="admin-workspace__body" [hidden]="mode() === 'browse'">
+        <form novalidate>
+          <fieldset class="form-group">
+            <label for="title">Title</label>
+            <input type="text" class="form-control" id="title" [formField]="form.title">
+          </fieldset>
+          <fieldset class="form-group">
+            <label for="urlTitle">Url title</label>
+            <input type="text" class="form-control" id="urlTitle" [formField]="form.urlTitle">
+            <small class="form-text text-muted">The slug used in the post's web address.</small>
+          </fieldset>
+          <fieldset class="form-group">
+            <label for="contents">Contents</label>
+            <textarea class="form-control" id="contents" rows="16" [formField]="form.contents"></textarea>
+          </fieldset>
+        </form>
+      </div>
+    </div>
+
+    <!-- ============================ BROWSER ============================ -->
+    <div class="col-xs-12 col-xl-5">
+      <div class="admin-browser__actions">
+        <button type="button" class="btn btn-primary" (click)="newRecord()">+ New Post</button>
+        <button type="button" class="btn btn-outline-secondary" (click)="refresh()">Refresh</button>
+      </div>
+      <ag-grid-angular
+        style="width: 100%; height: 640px;"
+        [rowData]="rowData"
+        [columnDefs]="colDefs"
+        (gridReady)="onGridReady($event)"
+        [theme]="themeBalham"
+        (selectionChanged)="onSelectionChanged($event)"
+        [rowSelection]="rowSelection"
+      />
+    </div>
+  </div>
+</div>

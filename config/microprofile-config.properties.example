@@ -1,0 +1,57 @@
+# Faela — configuration reference (example)
+#
+# Every key the application reads via MicroProfile Config. Copy to
+# microprofile-config.properties for a classpath-based setup, or supply each key
+# as an environment variable (MicroProfile maps a key to an env var by
+# upper-casing it and replacing every non-alphanumeric char with '_', so
+# `faela.jwt.secret.key` -> `FAELA_JWT_SECRET_KEY`). The compose stack
+# injects these as env vars on the app service.
+#
+# All keys marked REQUIRED are validated at boot (StartupConfigValidator in each
+# war); a missing or blank value fails deployment with a clear message rather
+# than a 500 at first use.
+
+# REQUIRED (game war). The server's own IP address, used to recognise
+# local/internal requests. Use the loopback address in development. There is no
+# default on purpose — a public IP was previously hardcoded here.
+#   env: FAELA_LOCALHOST_IP
+faela.localhost.ip=127.0.0.1
+
+# REQUIRED (both wars). Secret key for signing/validating the remember-me JWT.
+# MUST be identical in the karchan and karchangame wars so the cookie issued by
+# one validates in the other. The value is Base64URL-decoded before use, so
+# provide a Base64URL string decoding to at least 32 bytes (HS256). Generate one
+# with, e.g.:  head -c 48 /dev/urandom | base64 | tr '+/' '-_' | tr -d '='
+#   env: FAELA_JWT_SECRET_KEY
+faela.jwt.secret.key=CHANGE_ME_base64url_secret_at_least_32_bytes_decoded
+
+# REQUIRED (website war). Product version string rendered in website pages.
+#   env: FAELA_VERSION
+faela.version=2026.8.0-SNAPSHOT
+
+# OPTIONAL (website war). Whether the login/session cookies (JREMEMBERMEID,
+# karchanname, karchanroles, XSRF-TOKEN) are marked `Secure` (sent only over
+# HTTPS). Defaults to `true` — leave it so in production. Set to `false` ONLY for
+# a local plain-HTTP dev run: a Secure cookie is never sent (and a Secure deletion
+# is ignored) over HTTP, so login and logout break if this is on without TLS.
+#   env: FAELA_COOKIE_SECURE
+#faela.cookie.secure=true
+
+# OPTIONAL (website war). When set, every non-HTTPS website request is 301'd to
+# this URL (for TLS termination in production). Leave it UNSET for a local
+# plain-HTTP run, or the site redirects every page to this URL's root.
+#   env: FAELA_REDIRECT_URL
+#faela.redirect.url=https://www.example.test/
+
+# Filesystem directory the website war serves static assets from (/images,
+# /sound, /animations, ... are mapped to it via alternatedocroot in
+# karchan/.../payara-web.xml). The directory MUST exist or the karchan context
+# fails to start. In the compose image this is an empty /opt/payara/altdocroot.
+#   env: FAELA_ALTERNATIVE_DOCROOT
+faela.alternative.docroot=/opt/payara/altdocroot
+
+# Optional. The site presentation mount (M11 A2, coupling ledger #4): a directory with
+# book/book.json + chapter fragments, read by the website's book reader. Its docroot/
+# is what faela.alternative.docroot should point at so /site/* serves the theme, brand
+# and fonts. Unset = the engine default: no book, no theme, the neutral engine shell.
+#faela.site.path=/opt/payara/site

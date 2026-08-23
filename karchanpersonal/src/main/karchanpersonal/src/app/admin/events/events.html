@@ -1,0 +1,164 @@
+<div class="container-fluid">
+  <div class="row row-content">
+    <!-- ============================ WORKSPACE ============================ -->
+    <div class="col-xs-12 col-xl-7 admin-workspace">
+
+      <header class="admin-workspace__header">
+        <div class="admin-workspace__title">
+          <h1 class="mb-0">
+            @if (mode() === 'create') {
+              New scheduled event
+            } @else if (mode() === 'browse') {
+              No event selected
+            } @else {
+              Event #{{ eventModel().eventid }}
+            }
+          </h1>
+        </div>
+        @if (mode() !== 'browse') {
+          <dl class="admin-workspace__meta">
+            <div><dt>Method</dt><dd>{{ eventModel().methodname || '—' }}</dd></div>
+            <div><dt>Callable</dt><dd>{{ eventModel().callable ? 'yes' : 'no' }}</dd></div>
+            <div><dt>Owner</dt><dd>{{ eventModel().owner || '—' }}</dd></div>
+          </dl>
+        }
+      </header>
+
+      <div class="admin-workspace__actions" role="group" aria-label="Event actions">
+        @switch (mode()) {
+          @case ('edit') {
+            <button type="button" class="btn btn-primary" (click)="updateItem($event)">Save Changes</button>
+            <button type="button" class="btn btn-outline-secondary" (click)="cancel($event)">Revert</button>
+            <span class="admin-workspace__spacer"></span>
+            <button type="button" class="btn btn-outline-danger" (click)="deleteItem()">Delete Event…</button>
+          }
+          @case ('create') {
+            <button type="button" class="btn btn-primary" (click)="createItem($event)">Create Event</button>
+            <button type="button" class="btn btn-outline-secondary" (click)="cancel($event)">Cancel</button>
+          }
+          @default {
+            <p class="text-muted mb-0">Select a scheduled event from the list, or start a new one with <strong>+ New Event</strong>.</p>
+          }
+        }
+      </div>
+
+      @if (mode() !== 'browse') {
+        <nav class="nav nav-tabs admin-workspace__tabs" aria-label="Event sections">
+          <button type="button" class="nav-link" [class.active]="tab() === 'overview'" (click)="tab.set('overview')">Overview</button>
+          <button type="button" class="nav-link" [class.active]="tab() === 'schedule'" (click)="tab.set('schedule')">Schedule</button>
+        </nav>
+      }
+
+      <div class="admin-workspace__body" [hidden]="mode() === 'browse'">
+        <form novalidate>
+          <!-- OVERVIEW -->
+          <section [hidden]="tab() !== 'overview'" aria-label="Overview">
+            @if (mode() === 'create') {
+              <fieldset class="form-group">
+                <label for="eventid">Event id</label>
+                <input type="number" class="form-control" id="eventid" [formField]="form.eventid">
+                <small class="form-text text-muted">Leave blank to auto-assign the next free id.</small>
+              </fieldset>
+            }
+            <fieldset class="form-check">
+              <input type="checkbox" class="form-check-input" id="callable" [formField]="form.callable">
+              <label class="form-check-label" for="callable">Callable</label>
+            </fieldset>
+            <fieldset class="form-group">
+              <label for="name">Character
+                @if (eventModel().name) {
+                  <a class="ms-2" [routerLink]="[charactersRoute, eventModel().name]">Open</a>
+                }
+              </label>
+              <input type="text" class="form-control" id="name" [formField]="form.name">
+            </fieldset>
+            <fieldset class="form-group">
+              <label for="methodname">Method
+                @if (eventModel().methodname) {
+                  <a class="ms-2" [routerLink]="[methodsRoute, eventModel().methodname]">Open</a>
+                }
+              </label>
+              <input type="text" class="form-control" id="methodname" [formField]="form.methodname">
+            </fieldset>
+            <fieldset class="form-group">
+              <label for="room">Room
+                @if (eventModel().room !== null) {
+                  <a class="ms-2" [routerLink]="[roomsRoute, eventModel().room]">Open #{{ eventModel().room }}</a>
+                }
+              </label>
+              <input type="number" class="form-control" id="room" [formField]="form.room">
+            </fieldset>
+            <fieldset class="form-group">
+              <label for="owner">Owner</label>
+              <input type="text" class="form-control" id="owner" [formField]="form.owner">
+            </fieldset>
+          </section>
+
+          <!-- SCHEDULE (raw cron-like fields; a human scheduling UI is a later iteration, brief §15) -->
+          <section [hidden]="tab() !== 'schedule'" aria-label="Schedule">
+            <!-- Human summary + presets + preview over the raw cron fields (doc §15). -->
+            <p class="lead mb-2">{{ scheduleSummary() }}</p>
+
+            <div class="mb-3">
+              <span class="faela-label me-2">Quick set</span>
+              @for (preset of presets; track preset.label) {
+                <button type="button" class="btn btn-sm btn-outline-secondary me-1 mb-1"
+                        (click)="applyPreset(preset)">{{ preset.label }}</button>
+              }
+            </div>
+
+            @if (nextFireTimes().length > 0) {
+              <div class="mb-3">
+                <span class="faela-label">Next matching runs</span>
+                <ul class="list-unstyled mb-0">
+                  @for (run of nextFireTimes(); track run.getTime()) {
+                    <li class="text-muted">{{ run.toLocaleString() }}</li>
+                  }
+                </ul>
+              </div>
+            } @else {
+              <p class="text-muted">No runs within the next ~90 days.</p>
+            }
+
+            <details>
+              <summary class="mb-2">Advanced — raw fields</summary>
+              <p class="text-muted">Leave a field blank to match any value.
+                Note: <strong>Month is 0–11</strong> (0 = January); <strong>Day of week is 1–7</strong> (1 = Sunday).</p>
+              <div class="row">
+                <div class="col"><fieldset class="form-group"><label for="month">Month</label>
+                  <input type="number" class="form-control" id="month" [formField]="form.month"></fieldset></div>
+                <div class="col"><fieldset class="form-group"><label for="dayofmonth">Day of month</label>
+                  <input type="number" class="form-control" id="dayofmonth" [formField]="form.dayofmonth"></fieldset></div>
+                <div class="col"><fieldset class="form-group"><label for="dayofweek">Day of week</label>
+                  <input type="number" class="form-control" id="dayofweek" [formField]="form.dayofweek"></fieldset></div>
+              </div>
+              <div class="row">
+                <div class="col"><fieldset class="form-group"><label for="hour">Hour</label>
+                  <input type="number" class="form-control" id="hour" [formField]="form.hour"></fieldset></div>
+                <div class="col"><fieldset class="form-group"><label for="minute">Minute</label>
+                  <input type="number" class="form-control" id="minute" [formField]="form.minute"></fieldset></div>
+              </div>
+            </details>
+          </section>
+        </form>
+      </div>
+    </div>
+
+    <!-- ============================ BROWSER ============================ -->
+    <div class="col-xs-12 col-xl-5">
+      <div class="admin-browser__actions">
+        <button type="button" class="btn btn-primary" (click)="newRecord()">+ New Event</button>
+        <button type="button" class="btn btn-outline-secondary" (click)="refresh()">Refresh</button>
+      </div>
+      <ag-grid-angular
+        style="width: 100%; height: 640px;"
+        [rowData]="rowData"
+        [columnDefs]="colDefs"
+        (gridReady)="onGridReady($event)"
+        [theme]="themeBalham"
+        (selectionChanged)="onSelectionChanged($event)"
+        [rowSelection]="rowSelection"
+      />
+    </div>
+  </div>
+</div>

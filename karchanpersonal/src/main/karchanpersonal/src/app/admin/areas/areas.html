@@ -1,0 +1,86 @@
+<div class="container-fluid">
+  <div class="row row-content">
+    <!-- ============================ WORKSPACE ============================ -->
+    <div class="col-xs-12 col-xl-7 admin-workspace">
+
+      <header class="admin-workspace__header">
+        <div class="admin-workspace__title">
+          <h1 class="mb-0">
+            @if (mode() === 'create') {
+              New area
+            } @else if (mode() === 'browse') {
+              No area selected
+            } @else {
+              {{ areaModel().area || '(unnamed)' }}
+            }
+          </h1>
+        </div>
+        @if (mode() !== 'browse') {
+          <dl class="admin-workspace__meta">
+            <div><dt>Owner</dt><dd>{{ areaModel().owner || '—' }}</dd></div>
+          </dl>
+        }
+      </header>
+
+      <!-- Action bar: explicit create vs edit states (brief §9 / §10) -->
+      <div class="admin-workspace__actions" role="group" aria-label="Area actions">
+        @switch (mode()) {
+          @case ('edit') {
+            <button type="button" class="btn btn-primary" (click)="updateItem($event)">Save Changes</button>
+            <button type="button" class="btn btn-outline-secondary" (click)="cancel($event)">Revert</button>
+            <span class="admin-workspace__spacer"></span>
+            <button type="button" class="btn btn-outline-danger" (click)="deleteItem()">Delete Area…</button>
+          }
+          @case ('create') {
+            <button type="button" class="btn btn-primary" (click)="createItem($event)">Create Area</button>
+            <button type="button" class="btn btn-outline-secondary" (click)="cancel($event)">Cancel</button>
+          }
+          @default {
+            <p class="text-muted mb-0">Select an area from the list, or start a new one with <strong>+ New Area</strong>.</p>
+          }
+        }
+      </div>
+
+      <div class="admin-workspace__body" [hidden]="mode() === 'browse'">
+        <form novalidate>
+          @if (mode() === 'create') {
+            <fieldset class="form-group">
+              <label for="area">Area name</label>
+              <input type="text" class="form-control" id="area" [formField]="form.area">
+              <small class="form-text text-muted">The area's unique name — it identifies the area and cannot be changed later.</small>
+            </fieldset>
+          }
+          <fieldset class="form-group">
+            <label for="shortdesc">Short description</label>
+            <input type="text" class="form-control" id="shortdesc" [formField]="form.shortdesc">
+          </fieldset>
+          <fieldset class="form-group">
+            <label for="description">Description</label>
+            <textarea class="form-control" id="description" rows="10" [formField]="form.description"></textarea>
+          </fieldset>
+          <fieldset class="form-group">
+            <label for="owner">Owner</label>
+            <input type="text" class="form-control" id="owner" [formField]="form.owner">
+          </fieldset>
+        </form>
+      </div>
+    </div>
+
+    <!-- ============================ BROWSER ============================ -->
+    <div class="col-xs-12 col-xl-5">
+      <div class="admin-browser__actions">
+        <button type="button" class="btn btn-primary" (click)="newRecord()">+ New Area</button>
+        <button type="button" class="btn btn-outline-secondary" (click)="refresh()">Refresh</button>
+      </div>
+      <ag-grid-angular
+        style="width: 100%; height: 640px;"
+        [rowData]="rowData"
+        [columnDefs]="colDefs"
+        (gridReady)="onGridReady($event)"
+        [theme]="themeBalham"
+        (selectionChanged)="onSelectionChanged($event)"
+        [rowSelection]="rowSelection"
+      />
+    </div>
+  </div>
+</div>

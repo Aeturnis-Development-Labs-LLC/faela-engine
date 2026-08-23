@@ -1,0 +1,146 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+  <modelVersion>4.0.0</modelVersion>
+  <parent>
+    <artifactId>faela-parent</artifactId>
+    <groupId>dev.faela</groupId>
+    <version>${revision}</version>
+  </parent>
+
+  <!-- Renamed faela-personal -> faela-app in M8: after the admin app was absorbed this
+       is the single authenticated web application (player + deputy), not just "personal".
+       The module directory stays karchanpersonal (dir renames are deferred to M9). -->
+  <artifactId>faela-app</artifactId>
+  <packaging>war</packaging>
+
+  <name>faela-app</name>
+
+  <dependencies>
+    <dependency>
+      <groupId>jakarta.platform</groupId>
+      <artifactId>jakarta.jakartaee-web-api</artifactId>
+      <version>${jakartaee.version}</version>
+      <scope>provided</scope>
+    </dependency>
+  </dependencies>
+
+  <build>
+    <!-- Fixed WAR name so the context root is deterministic (/faela-app, set in
+         WEB-INF/payara-web.xml) and matches the Angular base-href. -->
+    <finalName>faela-app</finalName>
+    <plugins>
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-compiler-plugin</artifactId>
+        <version>3.8.1</version>
+        <configuration>
+          <release>25</release>
+          <excludes>
+            <exclude>karchanpersonal/**</exclude>
+          </excludes>
+        </configuration>
+      </plugin>
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-war-plugin</artifactId>
+        <version>3.2.3</version>
+        <configuration>
+          <packagingExcludes>karchanpersonal/**</packagingExcludes>
+          <failOnMissingWebXml>false</failOnMissingWebXml>
+          <!-- WEB-INF/payara-web.xml lives outside the Angular output dir (webapp), which
+               is cleaned each build; merge it into the war at packaging time. -->
+          <webResources>
+            <resource>
+              <directory>src/main/webresources</directory>
+            </resource>
+          </webResources>
+        </configuration>
+      </plugin>
+      <!-- Wipe the Angular output dir before the frontend build. `ng build` is supposed to clean
+           it, but with outputPath.browser = "" (bundles written to the base dir) its clean step
+           targets a non-existent `browser/` subdir and no-ops, so hashed bundles (main-*.js,
+           chunk-*.js, styles-*.css, ...) accumulate — the war grew ~30 dead entry bundles per
+           rebuild. The whole dir is generated and git-ignored (index.html, assets/ and favicon
+           come from the Angular public/ folder; WEB-INF/payara-web.xml is merged from
+           src/main/webresources at packaging), so a full wipe is safe. Bound to `initialize`, before
+           the frontend-maven-plugin's generate-sources build. -->
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-clean-plugin</artifactId>
+        <version>3.2.0</version>
+        <executions>
+          <execution>
+            <id>wipe-angular-output</id>
+            <phase>initialize</phase>
+            <goals>
+              <goal>clean</goal>
+            </goals>
+            <configuration>
+              <!-- Only this fileset; do NOT also delete target/ (the default clean dir), which by
+                   this phase may hold the downloaded Node. -->
+              <excludeDefaultDirectories>true</excludeDefaultDirectories>
+              <filesets>
+                <fileset>
+                  <directory>src/main/webapp</directory>
+                  <followSymlinks>false</followSymlinks>
+                </fileset>
+                <!-- The war plugin's exploded working dir does not prune files that are no longer
+                     in the source, so the same stale bundles would otherwise survive an
+                     incremental `mvn package` (without `clean`) and be re-packaged. -->
+                <fileset>
+                  <directory>${project.build.directory}/${project.build.finalName}</directory>
+                  <followSymlinks>false</followSymlinks>
+                </fileset>
+              </filesets>
+            </configuration>
+          </execution>
+        </executions>
+      </plugin>
+      <plugin>
+        <groupId>com.github.eirslett</groupId>
+        <artifactId>frontend-maven-plugin</artifactId>
+        <version>1.15.1</version>
+        <configuration>
+          <workingDirectory>src/main/karchanpersonal</workingDirectory>
+          <installDirectory>${project.build.directory}</installDirectory>
+        </configuration>
+        <executions>
+          <execution>
+            <id>install-node-and-npm</id>
+            <goals>
+              <goal>install-node-and-npm</goal>
+            </goals>
+            <phase>generate-sources</phase>
+            <configuration>
+              <nodeVersion>v22.14.0</nodeVersion>
+              <npmVersion>provided</npmVersion>
+            </configuration>
+          </execution>
+          <execution>
+            <id>npm-ci</id>
+            <goals>
+              <goal>npm</goal>
+            </goals>
+            <phase>generate-sources</phase>
+            <configuration>
+              <arguments>ci</arguments>
+            </configuration>
+          </execution>
+          <execution>
+            <id>npm-build</id>
+            <goals>
+              <goal>npm</goal>
+            </goals>
+            <phase>generate-sources</phase>
+            <configuration>
+              <arguments>run build -- --base-href=/faela-app/</arguments>
+            </configuration>
+          </execution>
+        </executions>
+      </plugin>
+
+    </plugins>
+  </build>
+
+</project>

@@ -1,0 +1,11 @@
+# This directory exists so that Maven's test-resource copy creates
+# `target/test-classes/temp/` before the tests run.
+#
+# Constants.getMudfilepath() resolves to `${mmud.base.path}/temp`, and several
+# tests (and PersonCommunicationService) write per-player `<name>.log` files
+# there. In CI (surefire config in this module's pom.xml) mmud.base.path is set
+# to ${project.build.testOutputDirectory} = target/test-classes, so the log
+# files land under target/ (cleaned by `mvn clean`, already gitignored) rather
+# than in the developer's home directory.
+#
+# Do not delete.

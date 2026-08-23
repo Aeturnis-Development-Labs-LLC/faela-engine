@@ -1,0 +1,425 @@
+<div class="container-fluid">
+  <div class="row row-content">
+    <!-- ============================ WORKSPACE ============================ -->
+    <div class="col-xs-12 col-xl-7 admin-workspace">
+
+      <header class="admin-workspace__header">
+        <div class="admin-workspace__title">
+          <h1 class="mb-0">
+            @if (mode() === 'create') {
+              New behavior
+            } @else if (mode() === 'browse') {
+              No behavior selected
+            } @else {
+              {{ methodModel().name || '(unnamed)' }}
+            }
+          </h1>
+        </div>
+        @if (mode() !== 'browse') {
+          <dl class="admin-workspace__meta">
+            <div><dt>Owner</dt><dd>{{ methodModel().owner || '—' }}</dd></div>
+            <div>
+              <dt>Contract</dt>
+              <dd>
+                <span class="behavior-api-badge"
+                      [class.behavior-api-badge--v2]="methodModel().apiVersion >= 2"
+                      [class.behavior-api-badge--v1]="methodModel().apiVersion < 2">
+                  {{ contractLabel() }}
+                </span>
+              </dd>
+            </div>
+            @if (mode() === 'edit') {
+              <div><dt>Revision</dt><dd>v{{ item().version || 1 }}</dd></div>
+              <div>
+                <dt>Health</dt>
+                <dd>
+                  <span class="behavior-health__badge"
+                        [class.behavior-health__badge--healthy]="healthStatus() === 'Healthy'"
+                        [class.behavior-health__badge--degraded]="healthStatus() === 'Degraded'"
+                        [class.behavior-health__badge--quarantined]="healthStatus() === 'Quarantined'">
+                    {{ healthStatus() }}
+                  </span>
+                </dd>
+              </div>
+            }
+          </dl>
+        }
+      </header>
+
+      <div class="admin-workspace__actions" role="group" aria-label="Behavior actions">
+        @switch (mode()) {
+          @case ('edit') {
+            <button type="button" class="btn btn-primary" (click)="updateItem($event)">Save Changes</button>
+            <button type="button" class="btn btn-outline-secondary" (click)="cancel($event)">Revert</button>
+            <span class="admin-workspace__spacer"></span>
+            <button type="button" class="btn btn-outline-danger" (click)="deleteItem()">Delete Behavior…</button>
+          }
+          @case ('create') {
+            <button type="button" class="btn btn-primary" (click)="createItem($event)">Create Behavior</button>
+            <button type="button" class="btn btn-outline-secondary" (click)="cancel($event)">Cancel</button>
+          }
+          @default {
+            <p class="text-muted mb-0">Select a behavior from the list, or start a new one with <strong>+ New Behavior</strong>.</p>
+          }
+        }
+      </div>
+
+      @if (mode() !== 'browse') {
+        <nav class="nav nav-tabs admin-workspace__tabs" aria-label="Behavior sections">
+          <button type="button" class="nav-link" [class.active]="tab() === 'source'" (click)="tab.set('source')">Source</button>
+          <button type="button" class="nav-link" [class.active]="tab() === 'usedby'" (click)="tab.set('usedby')">
+            Used by
+            @if (commands().length + schedules().length > 0) {
+              <span class="badge text-bg-secondary ms-1">{{ commands().length + schedules().length }}</span>
+            }
+          </button>
+          <button type="button" class="nav-link" [class.active]="tab() === 'history'" (click)="tab.set('history')">
+            History
+            @if (methodModel().name && item().version) {
+              <span class="badge text-bg-secondary ms-1">v{{ item().version }}</span>
+            }
+          </button>
+          @if (mode() === 'edit') {
+            <button type="button" class="nav-link" [class.active]="tab() === 'health'" (click)="tab.set('health')">
+              Health
+              @if (healthStatus() !== 'Healthy') {
+                <span class="badge ms-1"
+                      [class.text-bg-warning]="healthStatus() === 'Degraded'"
+                      [class.text-bg-danger]="healthStatus() === 'Quarantined'">!</span>
+              }
+            </button>
+          }
+          @if (mode() === 'edit' && methodModel().apiVersion >= 2) {
+            <button type="button" class="nav-link" [class.active]="tab() === 'test'" (click)="tab.set('test')">Test</button>
+          }
+        </nav>
+      }
+
+      <div class="admin-workspace__body" [hidden]="mode() === 'browse'">
+        <form novalidate>
+          <!-- SOURCE -->
+          <section [hidden]="tab() !== 'source'" aria-label="Source">
+            @if (mode() === 'create') {
+              <fieldset class="form-group">
+                <label for="name">Name</label>
+                <input type="text" class="form-control" id="name" [formField]="form.name">
+                <small class="form-text text-muted">The behavior's unique name — it identifies the behavior and cannot be changed later.</small>
+              </fieldset>
+              <fieldset class="form-group">
+                <label class="d-block">Contract version</label>
+                <div class="btn-group" role="group" aria-label="Contract version">
+                  <input type="radio" class="btn-check" id="apiv2" name="apiVersion" autocomplete="off"
+                         [checked]="methodModel().apiVersion >= 2" (change)="setApiVersionChoice(2)">
+                  <label class="btn btn-outline-primary btn-sm" for="apiv2">v2 · <code>execute(ctx)</code></label>
+                  <input type="radio" class="btn-check" id="apiv1" name="apiVersion" autocomplete="off"
+                         [checked]="methodModel().apiVersion < 2" (change)="setApiVersionChoice(1)">
+                  <label class="btn btn-outline-primary btn-sm" for="apiv1">Legacy v1 · <code>command/event</code></label>
+                </div>
+                <small class="form-text text-muted d-block">New behaviors default to v2 (<code>execute(ctx)</code>,
+                  one entry point, world access via <code>ctx</code>). The version is fixed once created.</small>
+              </fieldset>
+            }
+            <fieldset class="form-group">
+              <label for="owner">Owner</label>
+              <input type="text" class="form-control" id="owner" [formField]="form.owner">
+            </fieldset>
+            <fieldset class="form-group">
+              <label for="src">Source</label>
+              <app-code-editor [value]="methodModel().src" (valueChange)="setSrc($event)"
+                               [diagnostics]="srcDiagnostics()" aria-describedby="src-validation"/>
+              <small class="form-text text-muted">JavaScript run by the game engine. Defining a behavior loads
+                this source; world interaction happens inside
+                @if (methodModel().apiVersion >= 2) {
+                  <code>execute(ctx)</code> (world access via <code>ctx</code>).
+                } @else {
+                  <code>command(person, command)</code> or <code>event(…)</code>.
+                }</small>
+              <!-- Advisory validation strip (Contract #5/#9): the server is the exact gate on save. -->
+              <div id="src-validation" class="behavior-validation" role="status" aria-live="polite">
+                @for (d of srcDiagnostics(); track d.from) {
+                  <div class="behavior-validation__error">
+                    <span class="behavior-validation__pos">Line {{ d.line }}, column {{ d.column }}:</span>
+                    {{ d.message }}
+                  </div>
+                }
+                @for (fn of missingEntries(); track fn) {
+                  <div class="behavior-validation__warn">
+                    This behavior is bound
+                    @if (fn === 'command') { as a <strong>command</strong> }
+                    @else if (fn === 'event') { to a <strong>schedule</strong> }
+                    @else { (v2) }, so it must define a top-level <code>{{ fn }}(…)</code> function.
+                  </div>
+                }
+                @if (srcDiagnostics().length === 0 && missingEntries().length === 0 && methodModel().src) {
+                  <div class="behavior-validation__ok">No problems found.</div>
+                }
+              </div>
+              <!-- Server-authoritative validation (A4.4a): the exact gate the save path enforces. -->
+              <div class="behavior-validation__server mt-2">
+                <button type="button" class="btn btn-outline-secondary btn-sm" (click)="validateSource()"
+                        [disabled]="!methodModel().src">Validate on server</button>
+                <small class="text-muted ms-2">The client hints above are advisory; this is the authoritative check.</small>
+                @if (serverValidation(); as v) {
+                  <div class="behavior-validation mt-2" role="status" aria-live="polite">
+                    @if (!v.syntaxOk && v.error) {
+                      <div class="behavior-validation__error">
+                        @if (v.error.line) {
+                          <span class="behavior-validation__pos">Line {{ v.error.line }}{{ v.error.column ? ', column ' + v.error.column : '' }}:</span>
+                        }
+                        {{ v.error.message }}
+                      </div>
+                    } @else if (v.missingEntryPoints.length > 0) {
+                      <div class="behavior-validation__warn">
+                        Source is valid, but this Behavior's bindings require
+                        <strong>{{ v.missingEntryPoints.join(', ') }}</strong>, which it does not define.
+                        <span class="text-muted">(Advisory — it will still save.)</span>
+                      </div>
+                    } @else {
+                      <div class="behavior-validation__ok">Server: valid — no problems found.</div>
+                    }
+                  </div>
+                }
+              </div>
+            </fieldset>
+          </section>
+        </form>
+
+        <!-- USED BY: the commands and schedules that fire this behavior -->
+        <section [hidden]="tab() !== 'usedby'" aria-label="Used by">
+          <h2 class="h5">Commands</h2>
+          @if (commands().length === 0) {
+            <p class="text-muted">No commands use this behavior.</p>
+          } @else {
+            <ag-grid-angular
+              style="width: 100%; height: 220px;"
+              [rowData]="commands()"
+              [columnDefs]="commandsColDefs"
+              [theme]="themeBalham"
+              [rowSelection]="rowSelection"
+            />
+          }
+          <h2 class="h5 mt-3">Schedules</h2>
+          @if (schedules().length === 0) {
+            <p class="text-muted">No scheduled events use this behavior.</p>
+          } @else {
+            <ul class="list-unstyled">
+              @for (s of schedules(); track s.eventid) {
+                <li>
+                  <a [routerLink]="[eventsRoute, s.eventid]">Event #{{ s.eventid }}</a>
+                  @if (s.name) { <span class="text-muted">— {{ s.name }}</span> }
+                </li>
+              }
+            </ul>
+          }
+        </section>
+
+        <!-- HISTORY: immutable revisions + a diff against the current source -->
+        <section [hidden]="tab() !== 'history'" aria-label="History">
+          @if (history().length === 0) {
+            <p class="text-muted">No saved revisions yet.</p>
+          } @else {
+            <ag-grid-angular
+              style="width: 100%; height: 220px;"
+              [rowData]="history()"
+              [columnDefs]="historyColDefs"
+              [theme]="themeBalham"
+              (selectionChanged)="onHistorySelectionChanged($event)"
+              [rowSelection]="rowSelection"
+            />
+            <div class="my-2">
+              <button type="button" class="btn btn-outline-secondary btn-sm" [disabled]="!historyItem()"
+                      (click)="compareWithCurrent()">Compare with current source</button>
+            </div>
+            <ngx-unified-diff [class.ngx-diff-light-theme]="!isDark" [class.ngx-diff-dark-theme]="isDark"
+                              style="width: 100%" [before]="diffOld()" [after]="diffNew()" [lineContextSize]="4"/>
+          }
+        </section>
+
+        <!-- HEALTH: consecutive-failure runtime state, log-derived (A4.3) -->
+        <section [hidden]="tab() !== 'health'" aria-label="Health">
+          <dl class="behavior-health">
+            <div>
+              <dt>Status</dt>
+              <dd>
+                <span class="behavior-health__badge"
+                      [class.behavior-health__badge--healthy]="healthStatus() === 'Healthy'"
+                      [class.behavior-health__badge--degraded]="healthStatus() === 'Degraded'"
+                      [class.behavior-health__badge--quarantined]="healthStatus() === 'Quarantined'">
+                  {{ healthStatus() }}
+                </span>
+              </dd>
+            </div>
+            <div><dt>Consecutive failures</dt><dd>{{ item().failureCount || 0 }}</dd></div>
+            <div><dt>Last failure</dt><dd>{{ item().lastFailure || '—' }}</dd></div>
+          </dl>
+
+          @switch (healthStatus()) {
+            @case ('Quarantined') {
+              <p class="text-danger">This Behavior has failed repeatedly and is <strong>quarantined</strong>:
+                as a command it is excluded from resolution (the built-in command runs instead); as a schedule
+                it is skipped. Fix the source, then release it to make it eligible again.</p>
+            }
+            @case ('Degraded') {
+              <p class="text-warning">This Behavior has failed recently but is still running. A successful run
+                resets the count; enough consecutive failures will quarantine it.</p>
+            }
+            @default {
+              <p class="text-muted">This Behavior is running normally.</p>
+            }
+          }
+
+          @if (item().lastError) {
+            <h2 class="h6 mt-3">Last error</h2>
+            <pre class="behavior-health__error">{{ item().lastError }}</pre>
+          }
+
+          @if (item().quarantined) {
+            <button type="button" class="btn btn-outline-success btn-sm mt-2" (click)="releaseBehavior()">
+              Release from quarantine
+            </button>
+          }
+          <p class="form-text text-muted mt-2">Health is derived from runtime execution logs, not a
+            source-code guarantee.</p>
+        </section>
+
+        <!-- TEST: run the current editor buffer in a non-mutating sandbox (ADR-0002) -->
+        <section [hidden]="tab() !== 'test'" aria-label="Test">
+          <p class="text-muted">Runs the <strong>source in the editor</strong> (not the saved version) in a
+            sandbox against a copy of the live world. You see the display it returns and every side effect it
+            <em>would</em> have caused — with <strong>zero</strong> effect on the real world. Nothing is
+            saved, no message is sent, and the behavior's health is untouched.</p>
+
+          <fieldset class="form-group">
+            <label class="d-block">Trigger</label>
+            <div class="btn-group" role="group" aria-label="Trigger">
+              <input type="radio" class="btn-check" id="trig-cmd" name="testTrigger" autocomplete="off"
+                     [checked]="testTrigger() === 'COMMAND'" (change)="setTestTrigger('COMMAND')">
+              <label class="btn btn-outline-primary btn-sm" for="trig-cmd">Command</label>
+              <input type="radio" class="btn-check" id="trig-sched" name="testTrigger" autocomplete="off"
+                     [checked]="testTrigger() === 'SCHEDULE'" (change)="setTestTrigger('SCHEDULE')">
+              <label class="btn btn-outline-primary btn-sm" for="trig-sched">Schedule</label>
+            </div>
+          </fieldset>
+
+          @if (testTrigger() === 'COMMAND') {
+            <fieldset class="form-group">
+              <label for="test-actor">Acting person</label>
+              <input type="text" class="form-control" id="test-actor" placeholder="a currently-playing character"
+                     [value]="testFocusId()" (input)="testFocusId.set($any($event.target).value)">
+              <small class="form-text text-muted">The command's actor — <code>ctx.actor</code>. Must be online.</small>
+            </fieldset>
+            <fieldset class="form-group">
+              <label for="test-command">Command text</label>
+              <input type="text" class="form-control" id="test-command" placeholder="e.g. ring bell"
+                     [value]="testCommand()" (input)="testCommand.set($any($event.target).value)">
+            </fieldset>
+          } @else {
+            <fieldset class="form-group">
+              <label for="test-focus">Focus</label>
+              <select class="form-select" id="test-focus" [value]="testFocusType()"
+                      (change)="testFocusType.set($any($event.target).value)">
+                <option value="PERSON">A person (subject)</option>
+                <option value="ROOM">A room</option>
+                <option value="NONE">No focus</option>
+              </select>
+            </fieldset>
+            @if (testFocusType() === 'PERSON') {
+              <fieldset class="form-group">
+                <label for="test-subject">Focused person</label>
+                <input type="text" class="form-control" id="test-subject" placeholder="a currently-playing character"
+                       [value]="testFocusId()" (input)="testFocusId.set($any($event.target).value)">
+              </fieldset>
+            } @else if (testFocusType() === 'ROOM') {
+              <fieldset class="form-group">
+                <label for="test-room">Room id</label>
+                <input type="text" class="form-control" id="test-room" placeholder="e.g. 1"
+                       [value]="testFocusId()" (input)="testFocusId.set($any($event.target).value)">
+              </fieldset>
+            }
+          }
+
+          <fieldset class="form-group">
+            <label for="test-now">Clock <span class="text-muted">(optional)</span></label>
+            <input type="text" class="form-control" id="test-now" placeholder="ISO time, e.g. 2026-08-19T12:00 — blank = now"
+                   [value]="testNow()" (input)="testNow.set($any($event.target).value)">
+            <small class="form-text text-muted">Sets <code>ctx.now</code>. Leave blank to use the current time.</small>
+          </fieldset>
+
+          <button type="button" class="btn btn-primary" (click)="runTest()" [disabled]="testRunning()">
+            {{ testRunning() ? 'Running…' : 'Run test' }}
+          </button>
+
+          <!-- Output -->
+          @if (testError()) {
+            <div class="alert alert-danger mt-3" role="alert">{{ testError() }}</div>
+          }
+          @if (testResult(); as result) {
+            <div class="sandbox-result mt-3" role="status" aria-live="polite">
+              <div class="sandbox-result__status">
+                <span class="badge" [class.text-bg-success]="result.ok" [class.text-bg-danger]="!result.ok">
+                  {{ result.ok ? 'Ran to completion' : 'Failed' }}
+                </span>
+              </div>
+
+              @if (!result.ok && result.error) {
+                <div class="behavior-validation__error mt-2">
+                  @if (result.error.line) {
+                    <span class="behavior-validation__pos">Line {{ result.error.line }}{{ result.error.column ? ', column ' + result.error.column : '' }}:</span>
+                  }
+                  {{ result.error.message }}
+                </div>
+              }
+
+              @if (result.display) {
+                <h2 class="h6 mt-3">Returned display</h2>
+                <div class="sandbox-result__display">
+                  @if (result.display.title) { <div class="sandbox-result__display-title">{{ result.display.title }}</div> }
+                  @if (result.display.image) { <div class="text-muted small">image: {{ result.display.image }}</div> }
+                  @if (result.display.body) { <div [innerText]="result.display.body"></div> }
+                </div>
+              }
+
+              <h2 class="h6 mt-3">Side effects
+                <span class="badge text-bg-secondary">{{ result.sideEffects.length }}</span>
+              </h2>
+              @if (result.sideEffects.length === 0) {
+                <p class="text-muted">No side effects — this run would change nothing.</p>
+              } @else {
+                <ol class="sandbox-journal">
+                  @for (effect of result.sideEffects; track $index) {
+                    <li class="sandbox-journal__entry">
+                      <code class="sandbox-journal__kind">{{ effect.kind }}</code>
+                      <span class="sandbox-journal__target">{{ effect.target }}</span>
+                      @if (detailText(effect.detail)) {
+                        <span class="sandbox-journal__detail">{{ detailText(effect.detail) }}</span>
+                      }
+                    </li>
+                  }
+                </ol>
+                <p class="form-text text-muted">This is a preview of what the code <em>would</em> do — none of
+                  it happened.</p>
+              }
+            </div>
+          }
+        </section>
+      </div>
+    </div>
+
+    <!-- ============================ BROWSER ============================ -->
+    <div class="col-xs-12 col-xl-5">
+      <div class="admin-browser__actions">
+        <button type="button" class="btn btn-primary" (click)="newRecord()">+ New Behavior</button>
+        <button type="button" class="btn btn-outline-secondary" (click)="refresh()">Refresh</button>
+      </div>
+      <ag-grid-angular
+        style="width: 100%; height: 640px;"
+        [rowData]="rowData"
+        [columnDefs]="colDefs"
+        (gridReady)="onGridReady($event)"
+        [theme]="themeBalham"
+        (selectionChanged)="onSelectionChanged($event)"
+        [rowSelection]="rowSelection"
+      />
+    </div>
+  </div>
+</div>

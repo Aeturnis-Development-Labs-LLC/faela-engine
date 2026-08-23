@@ -1,0 +1,68 @@
+INSTALLATION
+============
+
+Installing this war requires the following components:
+- Payara Micro (because there are some EclipseLink specific features used)
+- JDK 25
+- MariaDB
+- MariaDB JConnect jdbc driver in glassfish ($GLASSFISH/glassfish/lib)
+
+NOTE: there are payara-web.xml deployment descriptors in the war. So
+it cannot run out of the box on anything but Payara.
+
+NOTE: MariaDB happens to be the database that I am using. It should run,
+out of the box, using another database. As long as there's a JDBC driver
+for it.
+
+Steps
+-----
+
+0. install MariaDB
+1. start MariaDB ("systemctl start mysqld")
+2. create a database (using, for example, mysql-workbench executing
+    "create database mmud")
+3. create a user with appropriate rights in the new database
+4. download and install Payara Micro
+6. Download MariaDB Client Library for Java Applications (JDBC driver)
+   or instead MySQL Connector/J
+
+Setting up Database Connection:
+
+9. Setup the jdbc connection pool to the database created in the postboot file.
+    For instance with the following settings:
+    Poolname: mmud
+    Resource type: javax.sql.DataSource (local transactions, which are fine)
+    Database Driver Vendor: org.mariadb.jdbc.Driver
+    Select Next.
+    Datasource Classname: org.mariadb.jdbc.MySQLDataSource
+
+    create-jdbc-connection-pool --driverclassname org.mariadb.jdbc.Driver --restype java.sql.Driver --property databaseName=mmud:password=itsasecret:user=root:URL=jdbc\:mariadb\://localhost\:3306/mmud:serverName=localhost:eclipselink.target-database=mysql mmudpool
+
+10. Setup the jdbc resource in postboot file, the war assumes it is called "jdbc/mmud".
+    For instance with the following settings:
+
+    create-jdbc-resource --connectionpoolid mmudpool jdbc/mmud
+
+11. add the wars in the commandline, using --deploy
+12. Check the database, it should show some tables
+13. The last step.
+
+Surf in your webbrowser to http://localhost.localdomain:8080/
+
+Logging
+-------
+
+Add logging entries to logging.properties file. Don
+
+'t forget to indicate the file on the commandline, as so "--logProperties ./logging.properties"
+
+If you wish to see all logging, try:
+mmud.level=FINEST
+
+For specifics, try the following as an example:
+mmud.images.ImageOperations.level=FINEST
+
+Logging sql statements in EclipseLink is possible by adding the following
+to the persistence.xml:
+<property name="eclipselink.logging.logger" value="DefaultLogger"/>
+<property name="eclipselink.logging.level" value="FINE"/>

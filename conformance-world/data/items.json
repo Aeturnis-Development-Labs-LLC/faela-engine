@@ -1,0 +1,13 @@
+[
+  {
+    "key": "brass-key",
+    "name": "key",
+    "adjectives": "brass",
+    "title": "a brass key",
+    "description": "A small brass key. It fits no lock anyone has found.",
+    "room": "hall",
+    "getable": true,
+    "dropable": true,
+    "weight": 1
+  }
+]

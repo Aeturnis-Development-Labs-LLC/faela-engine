@@ -1,0 +1,336 @@
+/* =============================================================================
+   Faela design system — "Wayfarer's Codex"  (M10 Task 1)
+   One token layer, two moods. Bootstrap 5.3 is re-coloured through its own CSS
+   variables so every component (nav, buttons, cards, forms, links) inherits the
+   Codex palette in both light and dark, driven by data-bs-theme on <html>.
+   Type roles: display serif (Cormorant Garamond) · reading serif (EB Garamond) ·
+   humanist sans (system) · mono (system).
+   ============================================================================= */
+
+:root,
+:root[data-bs-theme="light"] {
+  /* --- Codex palette · light (warm paper & ink) --- */
+  --faela-paper:      #F2EBDD;
+  --faela-surface:    #E7DECB;
+  --faela-panel:      #DED3BF;
+  --faela-ink:        #292824;
+  --faela-ink-soft:   #5C564A;
+  --faela-ink-faint:  #8A8271;
+  --faela-forest:     #35483A;   /* primary accent — green, not terracotta */
+  --faela-forest-rgb: 53, 72, 58;
+  --faela-oxblood:    #713F3A;   /* emphasis / warning */
+  --faela-oxblood-rgb:113, 63, 58;
+  --faela-brass:      #A68A52;   /* rules & ornament */
+  --faela-brass-rgb:  166, 138, 82;
+  --faela-rule:       #C8B78A;
+
+  /* --- type roles --- */
+  --faela-font-display: "Cormorant Garamond", "Palatino Linotype", "Book Antiqua", Georgia, serif;
+  --faela-font-body:    "EB Garamond", "Iowan Old Style", Palatino, Georgia, serif;
+  --faela-font-ui:      system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  --faela-font-mono:    "SFMono-Regular", "Cascadia Code", Consolas, "Roboto Mono", Menlo, monospace;
+
+  /* --- Bootstrap 5.3 variable overrides (light) --- */
+  --bs-body-bg: var(--faela-paper);
+  --bs-body-bg-rgb: 242, 235, 221;
+  --bs-body-color: var(--faela-ink);
+  --bs-body-color-rgb: 41, 40, 36;
+  --bs-emphasis-color: var(--faela-ink);
+  --bs-secondary-color: var(--faela-ink-soft);
+  --bs-secondary-bg: var(--faela-panel);
+  --bs-tertiary-color: var(--faela-ink-faint);
+  --bs-tertiary-bg: var(--faela-surface);
+  --bs-border-color: var(--faela-rule);
+  --bs-heading-color: var(--faela-forest);
+
+  --bs-primary: var(--faela-forest);
+  --bs-primary-rgb: var(--faela-forest-rgb);
+  --bs-primary-text-emphasis: var(--faela-forest);
+  --bs-primary-bg-subtle: #dfe3d9;
+  --bs-primary-border-subtle: #b9c2b1;
+  --bs-secondary: var(--faela-brass);
+  --bs-secondary-rgb: var(--faela-brass-rgb);
+  --bs-danger: var(--faela-oxblood);
+  --bs-danger-rgb: var(--faela-oxblood-rgb);
+
+  --bs-link-color: var(--faela-forest);
+  --bs-link-color-rgb: var(--faela-forest-rgb);
+  --bs-link-hover-color: var(--faela-oxblood);
+  --bs-link-hover-color-rgb: var(--faela-oxblood-rgb);
+  --bs-code-color: var(--faela-oxblood);
+
+  --bs-font-sans-serif: var(--faela-font-ui);
+  --bs-body-font-family: var(--faela-font-ui);
+  --bs-border-radius: 0.28rem;
+  --bs-border-radius-sm: 0.2rem;
+  --bs-border-radius-lg: 0.35rem;
+}
+
+:root[data-bs-theme="dark"] {
+  /* --- Codex palette · dark (lantern-lit) --- */
+  --faela-paper:      #17140F;
+  --faela-surface:    #211C15;
+  --faela-panel:      #2A241B;
+  --faela-ink:        #E7DCC4;
+  --faela-ink-soft:   #B6AB92;
+  --faela-ink-faint:  #867C66;
+  --faela-forest:     #8FAA83;   /* moss */
+  --faela-forest-rgb: 143, 170, 131;
+  --faela-oxblood:    #C98A76;   /* rust */
+  --faela-oxblood-rgb:201, 138, 118;
+  --faela-brass:      #C9A85F;   /* tarnished gold */
+  --faela-brass-rgb:  201, 168, 95;
+  --faela-rule:       #463D2D;
+
+  --bs-body-bg: var(--faela-paper);
+  --bs-body-bg-rgb: 23, 20, 15;
+  --bs-body-color: var(--faela-ink);
+  --bs-body-color-rgb: 231, 220, 196;
+  --bs-emphasis-color: var(--faela-ink);
+  --bs-secondary-color: var(--faela-ink-soft);
+  --bs-secondary-bg: var(--faela-panel);
+  --bs-tertiary-color: var(--faela-ink-faint);
+  --bs-tertiary-bg: var(--faela-surface);
+  --bs-border-color: var(--faela-rule);
+  --bs-heading-color: var(--faela-forest);
+
+  --bs-primary: var(--faela-forest);
+  --bs-primary-rgb: var(--faela-forest-rgb);
+  --bs-primary-text-emphasis: var(--faela-forest);
+  --bs-primary-bg-subtle: #232a20;
+  --bs-primary-border-subtle: #3c4736;
+  --bs-secondary: var(--faela-brass);
+  --bs-secondary-rgb: var(--faela-brass-rgb);
+  --bs-danger: var(--faela-oxblood);
+  --bs-danger-rgb: var(--faela-oxblood-rgb);
+
+  --bs-link-color: var(--faela-forest);
+  --bs-link-color-rgb: var(--faela-forest-rgb);
+  --bs-link-hover-color: var(--faela-brass);
+  --bs-link-hover-color-rgb: var(--faela-brass-rgb);
+  --bs-code-color: var(--faela-oxblood);
+}
+
+/* --- base typography: UI is sans; headings are the display serif --- */
+body {
+  background: var(--bs-body-bg);
+  color: var(--bs-body-color);
+  font-family: var(--faela-font-ui);
+}
+h1, h2, h3, h4, h5, h6,
+.faela-display {
+  font-family: var(--faela-font-display);
+  color: var(--faela-forest);
+  letter-spacing: 0.01em;
+}
+
+/* --- opt-in roles for the reading surfaces (Play view, wiki, lore) --- */
+.faela-prose,
+.faela-chronicle {
+  font-family: var(--faela-font-body);
+  line-height: 1.66;
+  color: var(--bs-body-color);
+}
+.faela-command,
+.faela-mono {
+  font-family: var(--faela-font-mono);
+}
+
+/* --- Bootstrap button variants re-tinted to the Codex palette ---
+   Bootstrap 5.3 bakes each variant's colour into per-class --bs-btn-* vars, so
+   remapping --bs-primary alone leaves .btn-primary blue. Re-tint the variants
+   here; they read the Faela tokens, so light/dark follow for free. Text on a
+   filled accent is always --faela-paper (dark on the light-on-dark accents,
+   light on the dark-on-light ones — legible both moods). */
+.btn-primary {
+  --bs-btn-color: var(--faela-paper);
+  --bs-btn-bg: var(--faela-forest);
+  --bs-btn-border-color: var(--faela-forest);
+  --bs-btn-hover-color: var(--faela-paper);
+  --bs-btn-hover-bg: color-mix(in srgb, var(--faela-forest) 85%, black);
+  --bs-btn-hover-border-color: color-mix(in srgb, var(--faela-forest) 85%, black);
+  --bs-btn-active-color: var(--faela-paper);
+  --bs-btn-active-bg: color-mix(in srgb, var(--faela-forest) 78%, black);
+  --bs-btn-active-border-color: color-mix(in srgb, var(--faela-forest) 78%, black);
+  --bs-btn-disabled-color: var(--faela-paper);
+  --bs-btn-disabled-bg: var(--faela-forest);
+  --bs-btn-disabled-border-color: var(--faela-forest);
+}
+.btn-danger {
+  --bs-btn-color: var(--faela-paper);
+  --bs-btn-bg: var(--faela-oxblood);
+  --bs-btn-border-color: var(--faela-oxblood);
+  --bs-btn-hover-color: var(--faela-paper);
+  --bs-btn-hover-bg: color-mix(in srgb, var(--faela-oxblood) 85%, black);
+  --bs-btn-hover-border-color: color-mix(in srgb, var(--faela-oxblood) 85%, black);
+  --bs-btn-active-color: var(--faela-paper);
+  --bs-btn-active-bg: color-mix(in srgb, var(--faela-oxblood) 78%, black);
+  --bs-btn-active-border-color: color-mix(in srgb, var(--faela-oxblood) 78%, black);
+}
+.btn-outline-primary {
+  --bs-btn-color: var(--faela-forest);
+  --bs-btn-border-color: var(--faela-rule);
+  --bs-btn-hover-color: var(--faela-paper);
+  --bs-btn-hover-bg: var(--faela-forest);
+  --bs-btn-hover-border-color: var(--faela-forest);
+  --bs-btn-active-color: var(--faela-paper);
+  --bs-btn-active-bg: var(--faela-forest);
+  --bs-btn-active-border-color: var(--faela-forest);
+}
+.btn-outline-secondary {
+  --bs-btn-color: var(--faela-brass);
+  --bs-btn-border-color: var(--faela-rule);
+  --bs-btn-hover-color: var(--faela-paper);
+  --bs-btn-hover-bg: var(--faela-brass);
+  --bs-btn-hover-border-color: var(--faela-brass);
+  --bs-btn-active-color: var(--faela-paper);
+  --bs-btn-active-bg: var(--faela-brass);
+  --bs-btn-active-border-color: var(--faela-brass);
+}
+.btn-outline-danger {
+  --bs-btn-color: var(--faela-oxblood);
+  --bs-btn-border-color: var(--faela-rule);
+  --bs-btn-hover-color: var(--faela-paper);
+  --bs-btn-hover-bg: var(--faela-oxblood);
+  --bs-btn-hover-border-color: var(--faela-oxblood);
+  --bs-btn-active-color: var(--faela-paper);
+  --bs-btn-active-bg: var(--faela-oxblood);
+  --bs-btn-active-border-color: var(--faela-oxblood);
+}
+
+/* --- reusable nav treatment (shell nav + admin sub-nav wear .faela-nav) --- */
+.faela-nav {
+  border-bottom: 1px solid var(--faela-rule);
+  padding: 0.3rem clamp(0.4rem, 3vw, 1rem);
+}
+.faela-nav .nav-link {
+  font-family: var(--faela-font-ui);
+  letter-spacing: 0.02em;
+  color: var(--faela-ink-soft);
+  padding: 0.4rem 0.8rem;
+  border-radius: var(--bs-border-radius);
+}
+.faela-nav .nav-link:hover {
+  color: var(--faela-forest);
+}
+.faela-nav .nav-link.active {
+  color: var(--faela-forest);
+  font-weight: 600;
+  box-shadow: inset 0 -2px 0 var(--faela-brass);
+}
+
+/* --- reusable player-surface page frame (Character, Settings, …) --- */
+.faela-surface-page {
+  max-width: 46rem;
+  padding-top: clamp(1rem, 3vw, 2rem);
+  padding-bottom: 5rem;
+}
+.faela-page-head {
+  margin-bottom: 0.25rem;
+}
+.faela-page-head h1 {
+  margin: 0 0 0.1rem;
+  font-size: clamp(1.7rem, 4vw, 2.4rem);
+  line-height: 1.1;
+}
+
+/* --- form controls: focus ring + checked state to forest ---
+   Bootstrap bakes the focus blue (#86b7fe / rgba(13,110,253,…)) as literal
+   values in .form-control:focus etc., so re-tinting a variable won't move them;
+   override the selectors directly (same reason the buttons needed it). */
+.form-control:focus,
+.form-select:focus,
+.form-check-input:focus,
+.form-switch .form-check-input:focus {
+  border-color: var(--faela-forest);
+  box-shadow: 0 0 0 0.25rem rgba(var(--faela-forest-rgb), 0.25);
+}
+.form-check-input:checked {
+  background-color: var(--faela-forest);
+  border-color: var(--faela-forest);
+}
+.nav-tabs {
+  --bs-nav-tabs-link-active-color: var(--faela-forest);
+  --bs-nav-tabs-link-hover-border-color: var(--faela-rule);
+  --bs-nav-tabs-link-active-border-color: var(--faela-rule) var(--faela-rule) var(--faela-paper);
+}
+
+/* --- Bootstrap 4 -> 5 compatibility shims ---
+   These classes linger across the templates (player + admin) and have NO styles
+   in Bootstrap 5, so without them the layout silently regresses: right-aligned
+   button rows fall left (.text-right), form rows lose their spacing (.form-group),
+   dismiss buttons go unstyled (.close), table heads lose contrast (.thead-inverse).
+   Proper fix is renaming them per template; until then the system supplies it. */
+.form-group { margin-bottom: 1rem; }
+.text-right { text-align: right; }
+.thead-inverse th { background: var(--faela-panel); color: var(--faela-ink); }
+.close {
+  background: transparent;
+  border: 0;
+  color: var(--faela-ink-soft);
+  cursor: pointer;
+  padding: 0.15rem;
+  line-height: 1;
+}
+.close:hover,
+.close:focus-visible { color: var(--faela-oxblood); }
+
+/* --- ornament primitives (restraint) --- */
+.faela-rule {
+  height: 1px;
+  border: 0;
+  margin: 1rem 0;
+  background: linear-gradient(90deg, transparent, var(--faela-rule) 15%, var(--faela-rule) 85%, transparent);
+}
+.faela-rule--center {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  color: var(--faela-brass);
+}
+.faela-rule--center::before,
+.faela-rule--center::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(90deg, var(--faela-rule), transparent);
+}
+.faela-rule--center::before { background: linear-gradient(90deg, transparent, var(--faela-rule)); }
+
+/* a 4-point compass star, tinted brass (from the Faela emblem) */
+.faela-star {
+  display: inline-block;
+  width: 0.9em;
+  height: 0.9em;
+  background: var(--faela-brass);
+  -webkit-mask: var(--faela-star-mask) center / contain no-repeat;
+  mask: var(--faela-star-mask) center / contain no-repeat;
+  --faela-star-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 0l1.6 8.9L24 12l-10.4 3.1L12 24l-1.6-8.9L0 12l10.4-3.1z'/%3E%3C/svg%3E");
+}
+
+/* uppercase codex labels */
+.faela-label {
+  font-family: var(--faela-font-ui);
+  text-transform: uppercase;
+  letter-spacing: 0.16em;
+  font-size: 0.72rem;
+  color: var(--faela-ink-faint);
+}
+
+/* Illuminated initial injected by the appIlluminate directive. Global on purpose:
+   the directive inserts this SVG outside Angular view encapsulation, so a
+   component-scoped rule would never match it (leaving the SVG at its huge
+   intrinsic size). Sized here as a ~3-line drop-cap. */
+.faela-initial-cap {
+  float: left;
+  width: 3.3em;
+  height: 3.3em;
+  margin: 0.05em 0.45em 0 0;
+  color: var(--faela-forest);
+}
+
+/* keep focus visible on the warm ground */
+:focus-visible {
+  outline: 2px solid var(--faela-forest);
+  outline-offset: 2px;
+}

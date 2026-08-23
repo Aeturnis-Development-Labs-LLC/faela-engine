@@ -1,0 +1,12 @@
+<h1>This engine has no public site presentation mounted.</h1>
+<p>The MUD engine is running, but no website corpus (templates, help, FAQ) is mounted into this deployment,
+   so there is nothing to present here. That is a supported state: the engine boots and serves its
+   application and API surfaces without any world or site content.</p>
+<ul>
+  <li>Engine and world status: <a href="/faela-game/resources/public/worldstatus"><code>/faela-game/resources/public/worldstatus</code></a></li>
+  <li>Player &amp; deputy application: <a href="/faela-app/"><code>/faela-app/</code></a></li>
+  <li>Who is online: <a href="/faela-game/resources/public/who"><code>/faela-game/resources/public/who</code></a></li>
+</ul>
+<p>To present a website, mount a site corpus (the <code>templates</code> table) and, to make the world
+   playable, point <code>FAELA_WORLD_PATH</code> at a world package — the engine-owned
+   <code>conformance-world/</code> is the smallest one that plays.</p>

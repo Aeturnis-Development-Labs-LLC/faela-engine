@@ -1,0 +1,114 @@
+# Compiled source #
+###################
+*.com
+*.class
+*.dll
+*.exe
+*.o
+*.so
+*~
+*.iml
+.idea
+
+# Logs and databases #
+######################
+*.log
+*.jar
+
+# OS generated files #
+######################
+.DS_Store*
+ehthumbs.db
+Icon?
+Thumbs.db
+Makefile
+DEADJOE
+
+# my personal files #
+#####################
+connect.php
+
+karchangame/nb-configuration.xml
+/karchangame/nbproject/private/
+/karchangame/build/
+/karchangame/dist/
+/karchangame/target/
+/karchangame/web/cc.gif
+/karchangame/web/cg.gif
+/karchangame/web/collapse.gif
+/karchangame/web/css_master-all.css
+/karchangame/web/expand.gif
+/karchangame/web/images
+/karchangame/web/app.gif
+/karchangame/web/item.gif
+/karchangame/web/og.gif
+/karchangame/web/test-resbeans.css
+/karchangame/web/test-resbeans.html
+/karchangame/web/test-resbeans.js
+
+
+/karchanpersonal/src/main/webapp/
+
+karchan/.idea/
+karchan/nb-configuration.xml
+karchan/target/
+
+# the below is specific for angular projects in this repo.
+
+# See http://help.github.com/ignore-files/ for more about ignoring files.
+
+# compiled output
+/dist
+/tmp
+/out-tsc
+
+# dependencies
+/node_modules
+
+# IDEs and editors
+/.idea
+/.run
+.project
+.classpath
+.c9/
+*.launch
+.settings/
+*.sublime-workspace
+*~
+
+# IDE - VSCode
+.vscode/*
+!.vscode/settings.json
+!.vscode/tasks.json
+!.vscode/launch.json
+!.vscode/extensions.json
+
+# misc
+/.sass-cache
+/connect.lock
+/coverage
+/libpeerconnection.log
+npm-debug.log
+testem.log
+/typings
+
+# e2e
+/e2e/*.js
+/e2e/*.map
+
+# System Files
+.DS_Store
+Thumbs.db
+/karchanpersonal/target/
+/karchandocs/target/
+/karchan/nbproject/
+/karchansecurity/target/
+/faela-security/target/
+/karchanentities/target/
+
+# schemagen harness build output (throwaway)
+/tools/schemagen/target/
+
+# flatten-maven-plugin output (generated from \${revision})
+.flattened-pom.xml
+**/.flattened-pom.xml

@@ -1,0 +1,103 @@
+<div class="container-fluid">
+  <div class="row row-content">
+    <!-- ============================ WORKSPACE ============================ -->
+    <div class="col-xs-12 col-xl-7 admin-workspace">
+
+      <header class="admin-workspace__header">
+        <div class="admin-workspace__title">
+          <h1 class="mb-0">
+            @if (mode() === 'create') {
+              New command
+            } @else if (mode() === 'browse') {
+              No command selected
+            } @else {
+              {{ commandModel().command || '(unnamed)' }}
+            }
+          </h1>
+          @if (mode() === 'edit' && item().id != null) {
+            <span class="admin-workspace__id">Command #{{ item().id }}</span>
+          }
+        </div>
+        @if (mode() !== 'browse') {
+          <dl class="admin-workspace__meta">
+            <div><dt>Callable</dt><dd>{{ commandModel().callable ? 'yes' : 'no' }}</dd></div>
+            <div><dt>Owner</dt><dd>{{ commandModel().owner || '—' }}</dd></div>
+          </dl>
+        }
+      </header>
+
+      <div class="admin-workspace__actions" role="group" aria-label="Command actions">
+        @switch (mode()) {
+          @case ('edit') {
+            <button type="button" class="btn btn-primary" (click)="updateItem($event)">Save Changes</button>
+            <button type="button" class="btn btn-outline-secondary" (click)="cancel($event)">Revert</button>
+            <span class="admin-workspace__spacer"></span>
+            <button type="button" class="btn btn-outline-danger" (click)="deleteItem()">Delete Command…</button>
+          }
+          @case ('create') {
+            <button type="button" class="btn btn-primary" (click)="createItem($event)">Create Command</button>
+            <button type="button" class="btn btn-outline-secondary" (click)="cancel($event)">Cancel</button>
+          }
+          @default {
+            <p class="text-muted mb-0">Select a command from the list, or start a new one with <strong>+ New Command</strong>.</p>
+          }
+        }
+      </div>
+
+      <div class="admin-workspace__body" [hidden]="mode() === 'browse'">
+        <form novalidate>
+          <fieldset class="form-check">
+            <input type="checkbox" class="form-check-input" id="callable" [formField]="form.callable">
+            <label class="form-check-label" for="callable">Callable</label>
+          </fieldset>
+          <fieldset class="form-group">
+            <label for="command">Command <span class="text-muted">(a Java regular expression)</span></label>
+            <input type="text" class="form-control" id="command" [formField]="form.command"
+                   [class.is-invalid]="patternError()" (input)="onPatternInput()" (blur)="checkPattern()"
+                   aria-describedby="command-pattern-error">
+            @if (patternError()) {
+              <div id="command-pattern-error" class="invalid-feedback d-block">{{ patternError() }}</div>
+            }
+          </fieldset>
+          <fieldset class="form-group">
+            <label for="methodName">Method name
+              @if (commandModel().methodName) {
+                <a class="ms-2" [routerLink]="[methodsRoute, commandModel().methodName]">Open</a>
+              }
+            </label>
+            <input type="text" class="form-control" id="methodName" [formField]="form.methodName">
+          </fieldset>
+          <fieldset class="form-group">
+            <label for="room">Room
+              @if (commandModel().room !== null) {
+                <a class="ms-2" [routerLink]="[roomsRoute, commandModel().room]">Open #{{ commandModel().room }}</a>
+              }
+            </label>
+            <input type="number" class="form-control" id="room" [formField]="form.room">
+          </fieldset>
+          <fieldset class="form-group">
+            <label for="owner">Owner</label>
+            <input type="text" class="form-control" id="owner" [formField]="form.owner">
+          </fieldset>
+        </form>
+      </div>
+    </div>
+
+    <!-- ============================ BROWSER ============================ -->
+    <div class="col-xs-12 col-xl-5">
+      <div class="admin-browser__actions">
+        <button type="button" class="btn btn-primary" (click)="newRecord()">+ New Command</button>
+        <button type="button" class="btn btn-outline-secondary" (click)="refresh()">Refresh</button>
+      </div>
+      <ag-grid-angular
+        style="width: 100%; height: 640px;"
+        [rowData]="rowData"
+        [columnDefs]="colDefs"
+        (gridReady)="onGridReady($event)"
+        [theme]="themeBalham"
+        (selectionChanged)="onSelectionChanged($event)"
+        [rowSelection]="rowSelection"
+      />
+    </div>
+  </div>
+</div>

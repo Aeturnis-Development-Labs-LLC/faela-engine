@@ -1,0 +1,22 @@
+# Tier-W roots the engine build must NOT need (ADR-0003/0004 Inv. 8a). tools/inv8a/prove.sh deletes every
+# match from a hermetic export of the tree BEFORE building, so a build that succeeds here consumed none of them.
+# Shell globs, relative to the repo root. Keep in sync with ARCHITECTURE.md's tier map.
+
+# the loaded world tier (ADR-0004): mounted at runtime via FAELA_WORLD_PATH, never a build input
+world
+
+# the Faela site corpus (website presentation SQL bridge, coupling ledger #4): mounted at runtime by Flyway
+db/site
+
+# the Faela site presentation mount (the book + theme/brand docroot, ledger #4): mounted at runtime (M11 A2)
+site
+
+# Faela-site verification tooling (inventory, allowlist, crawl): about Faela's corpus
+tools/site-corpus
+
+# lore and world-design documents
+docs/lore
+docs/faela_world_bible.md
+docs/faela_birth_and_first_fallen_solitude.md
+docs/faela_architecture_and_long_horizon_vision.md
+docs/faela_theme_direction_brief.docx

@@ -1,0 +1,52 @@
+<div class="admin-layout">
+  <!-- Mobile top bar: brand + drawer toggle (the sidebar is a slide-in drawer below lg) -->
+  <div class="admin-topbar d-lg-none">
+    <button type="button" class="btn btn-sm btn-outline-secondary" (click)="toggleCollapsed()"
+            [attr.aria-expanded]="!collapsed()" aria-label="Toggle administration navigation">☰ Menu</button>
+    <a class="admin-topbar__brand" [routerLink]="adminHome" (click)="closeDrawer()">Administration</a>
+    <a class="admin-topbar__help" [href]="getHelpLink()" target="_blank" rel="noopener">Help</a>
+  </div>
+
+  <!-- Backdrop behind the open mobile drawer -->
+  @if (!collapsed()) {
+    <div class="admin-backdrop d-lg-none" (click)="closeDrawer()" aria-hidden="true"></div>
+  }
+
+  <!-- Grouped sidebar (UX brief §5/§6): World / Behavior / Content / Operations / Moderation -->
+  <nav class="admin-sidebar" [class.admin-sidebar--open]="!collapsed()" aria-label="Administration">
+    <a class="admin-sidebar__home" [routerLink]="adminHome" routerLinkActive="active"
+       [routerLinkActiveOptions]="{ exact: true }" (click)="closeDrawer()">Administration</a>
+
+    @for (group of nav; track group.title) {
+      <div class="admin-sidebar__group">
+        <div class="admin-sidebar__group-title">{{ group.title }}</div>
+        <ul class="admin-sidebar__links">
+          @for (link of group.links; track link.route) {
+            <li>
+              <a [routerLink]="link.route" routerLinkActive="active" (click)="closeDrawer()">
+                <span class="admin-sidebar__label">{{ link.label }}</span>
+                @if (link.aka) {
+                  <span class="admin-sidebar__aka">{{ link.aka }}</span>
+                }
+              </a>
+            </li>
+          }
+        </ul>
+      </div>
+    }
+
+    <div class="admin-sidebar__group">
+      <ul class="admin-sidebar__links">
+        <li>
+          <a [href]="getHelpLink()" target="_blank" rel="noopener" class="admin-sidebar__external">Help ↗</a>
+        </li>
+      </ul>
+    </div>
+  </nav>
+
+  <!-- Workspace content -->
+  <main class="admin-content">
+    <router-outlet></router-outlet>
+    <app-currentadmin></app-currentadmin>
+  </main>
+</div>

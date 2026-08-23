@@ -1,0 +1,94 @@
+<!-- Masthead: the Faela emblem + wordmark (M10 Task 3, replaces the Karchan dragon). -->
+<header class="faela-masthead container-fluid d-none d-sm-flex">
+  <a href="/" class="faela-brand-link">
+    <img class="faela-emblem" src="assets/images/faela_emblem.png" alt="Faela emblem">
+    <span class="faela-wordmark faela-display">{{ title() }}</span>
+  </a>
+</header>
+
+<div class="container-fluid">
+  <nav class="navbar navbar-expand-lg faela-nav">
+    <button class="navbar-toggler" type="button" aria-controls="navbarSupportedContent"
+            [attr.aria-expanded]="!collapsed" aria-label="Toggle navigation" (click)="collapsed = !collapsed">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+    <div class="navbar-expand d-block d-sm-none">
+      <a class="navbar-brand faela-display" href="/">
+        <img class="faela-emblem faela-emblem--sm" src="assets/images/faela_emblem.png" alt="">Faela
+      </a>
+    </div>
+    <div class="collapse navbar-collapse" [class.collapse]="collapsed" id="navbarSupportedContent">
+      <ul class="navbar-nav me-auto">
+        <li class="nav-item">
+          <a routerLink="/play" class="nav-link" routerLinkActive="active" (click)="closeMenus()">Play</a>
+        </li>
+        <li class="nav-item">
+          <a routerLink="/chronicle" class="nav-link" routerLinkActive="active" (click)="closeMenus()">Chronicle</a>
+        </li>
+        <li class="nav-item">
+          <a routerLink="/mypage" class="nav-link" routerLinkActive="active" (click)="closeMenus()">My Codex</a>
+        </li>
+        <li class="nav-item">
+          <a routerLink="/mail" class="nav-link" routerLinkActive="active" (click)="closeMenus()">Mail@if (hasNewMail()) {
+            <span class="faela-newmail-dot" title="You have new mail" aria-label="new mail"></span>
+          }</a>
+        </li>
+        <!-- Character folds the charactersheet, guild, and pictures. No Bootstrap JS is
+             loaded, so the dropdown is driven by Angular state (like the mobile collapse). -->
+        <li class="nav-item dropdown" [class.show]="characterOpen">
+          <a class="nav-link dropdown-toggle" href="#" role="button" [attr.aria-expanded]="characterOpen"
+             (click)="$event.preventDefault(); toggleCharacter()">Character</a>
+          <ul class="dropdown-menu" [class.show]="characterOpen">
+            <li><a class="dropdown-item" routerLink="/character" (click)="closeMenus()">Charactersheet</a></li>
+            <li><a class="dropdown-item" routerLink="/guild" (click)="closeMenus()">Guild</a></li>
+            <li><a class="dropdown-item" routerLink="/pictures" (click)="closeMenus()">Pictures</a></li>
+          </ul>
+        </li>
+        <li class="nav-item">
+          <a routerLink="/settings" class="nav-link" routerLinkActive="active" (click)="closeMenus()">Settings</a>
+        </li>
+        @if (playerService.isDeputy()) {
+          <li class="nav-item">
+            <a routerLink="/admin" class="nav-link" routerLinkActive="active" (click)="closeMenus()">Admin</a>
+          </li>
+        }
+      </ul>
+      <ul class="navbar-nav ms-auto align-items-lg-center">
+        <li class="nav-item">
+          <button type="button" class="btn btn-sm btn-outline-secondary faela-theme-toggle" (click)="toggleTheme()"
+                  [attr.aria-pressed]="isDark()"
+                  [title]="isDark() ? 'Switch to daylight' : 'Switch to lantern-light'">
+            {{ isDark() ? '☀ Day' : '☾ Night' }}
+          </button>
+        </li>
+        <li class="nav-item">
+          <a href="/game/goodbye.html?logout=true" class="nav-link" (click)="logout($event)">Log out</a>
+        </li>
+      </ul>
+    </div>
+  </nav>
+</div>
+@if (showGameStrip()) {
+  <app-game></app-game>
+}
+<router-outlet></router-outlet>
+<div class="container">
+  <div class="row row-content">
+    <div class="col-xs-12 col-sm-12">
+      <app-errors></app-errors>
+    </div>
+  </div>
+</div>
+<footer class="faela-footer container-fluid">
+  <div class="faela-rule"></div>
+  <div class="faela-footer-inner">
+    <span class="faela-footer-copy">© 2026 Aeturnis Development Labs, LLC · Faela</span>
+    <nav class="faela-footer-links" aria-label="Legal">
+      <a routerLink="/legal/terms">Terms of Service</a>
+      <a routerLink="/legal/privacy">Privacy</a>
+      <a href="/the_law.html">Code of Conduct</a>
+      <a routerLink="/legal/contact">Contact</a>
+    </nav>
+  </div>
+</footer>
+<app-toasts></app-toasts>

@@ -1,0 +1,7 @@
+[
+  {
+    "area": "conformance",
+    "shortdesc": "Conformance",
+    "description": "The engine's conformance test vector: two rooms, one exit, one actor, one item, one emote, one Behavior."
+  }
+]

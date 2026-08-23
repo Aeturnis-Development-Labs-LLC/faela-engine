@@ -1,0 +1,29 @@
+/* Room-specific workspace styling. The shared workspace chrome (header / actions / tabs) lives in
+   ../admin/admin-workspace.css, pulled in via styleUrls. */
+
+/* Connections: one aligned row per exit instead of six bare numeric fields. */
+.room-exit {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.35rem 0;
+}
+
+.room-exit__dir {
+  flex: 0 0 4rem;
+  margin: 0;
+  font-weight: 600;
+}
+
+.room-exit__id {
+  flex: 0 0 7rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.room-exit__title {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

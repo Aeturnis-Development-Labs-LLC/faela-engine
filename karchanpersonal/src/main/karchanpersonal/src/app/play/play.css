@@ -1,0 +1,154 @@
+/* The Codex Page — Play view (M10 Task 2).
+   Every colour is a Faela / Bootstrap token, so light and dark are the one page
+   in two moods (data-bs-theme). No literal hexes live here on purpose. */
+
+.faela-play {
+  max-width: 46rem;
+  margin: 0 auto;
+  padding: clamp(1.25rem, 4vw, 2.75rem) clamp(1rem, 4vw, 2rem) 6rem;
+}
+
+/* --- room heading --- */
+.room-head {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+.room-meta--resting {
+  color: var(--faela-oxblood);
+}
+.room-title {
+  margin: 0;
+  font-size: clamp(1.9rem, 4.5vw, 2.7rem);
+  line-height: 1.08;
+  text-wrap: balance;
+}
+.room-rule {
+  margin: 1.05rem 0 1.35rem;
+}
+
+/* --- world prose --- */
+.room-prose {
+  font-size: 1.05rem;
+  max-width: 62ch;
+}
+/* Illuminated initial — the Codex drop-cap, replacing the old injected letter gif. */
+.room-prose::first-letter {
+  font-family: var(--faela-font-display);
+  font-size: 3em;
+  line-height: 0.82;
+  float: left;
+  margin: 0.02em 0.12em 0 0;
+  color: var(--faela-forest);
+  font-weight: 600;
+}
+/* Illuminated SVG initial (appIlluminate directive) — the .faela-initial-cap sizing
+   lives in the GLOBAL faela-theme.css, because the directive injects that element
+   outside Angular's view encapsulation (a component-scoped rule would never match
+   it). Here we only neutralise ::first-letter once upgraded so it does not double. */
+.room-prose.is-illuminated::first-letter {
+  font-family: inherit;
+  font-size: inherit;
+  line-height: inherit;
+  float: none;
+  margin: 0;
+  color: inherit;
+  font-weight: inherit;
+}
+
+/* --- occupants (people & things present) --- */
+.occupants {
+  margin-top: 0.9rem;
+  color: var(--faela-ink-soft);
+}
+.occupants a {
+  font-style: italic;
+}
+
+/* --- exits as mono chips (replaces the old compass image map) --- */
+.exits {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 1.4rem;
+}
+.exit-chip {
+  font-family: var(--faela-font-mono);
+  font-size: 0.8rem;
+  letter-spacing: 0.03em;
+  color: var(--faela-forest);
+  background: transparent;
+  border: 1px solid var(--faela-rule);
+  border-radius: var(--bs-border-radius);
+  padding: 0.25rem 0.7rem;
+  cursor: pointer;
+  transition: background-color 0.12s ease, border-color 0.12s ease;
+}
+.exit-chip:hover,
+.exit-chip:focus-visible {
+  background: var(--faela-surface);
+  border-color: var(--faela-brass);
+}
+.exit-chip .dir-key {
+  color: var(--faela-ink-faint);
+}
+
+/* --- Chronicle (the running log) --- */
+.chronicle {
+  margin-top: 2.1rem;
+}
+
+/* --- command bar --- */
+.command-bar {
+  margin-top: 1.6rem;
+}
+.command-line {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.5rem 0.7rem;
+  background: var(--faela-panel);
+  border: 1px solid var(--faela-rule);
+  border-radius: var(--bs-border-radius);
+}
+.command-line:focus-within {
+  border-color: var(--faela-forest);
+}
+.command-prompt {
+  font-family: var(--faela-font-mono);
+  color: var(--faela-brass);
+  font-size: 1.05rem;
+  user-select: none;
+}
+.command-field {
+  flex: 1;
+  min-width: 0;
+  font-size: 0.95rem;
+  color: var(--faela-ink);
+  background: transparent;
+  border: 0;
+  resize: none;
+  padding: 0.15rem 0;
+  line-height: 1.5;
+  overflow: hidden;
+}
+.command-field::placeholder {
+  color: var(--faela-ink-faint);
+}
+.command-field:focus {
+  outline: none;
+}
+.command-send {
+  flex: none;
+}
+.command-editor {
+  margin-top: 0.8rem;
+}
+.command-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  margin-top: 1rem;
+}

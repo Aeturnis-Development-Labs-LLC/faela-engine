@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+  <modelVersion>4.0.0</modelVersion>
+  <parent>
+    <artifactId>faela-parent</artifactId>
+    <groupId>dev.faela</groupId>
+    <version>${revision}</version>
+  </parent>
+
+  <artifactId>faela-security</artifactId>
+  <packaging>jar</packaging>
+
+  <name>faela-security</name>
+  <url>https://github.com/Aeturnis-Development-Labs-LLC/faela-engine</url>
+
+  <!--
+    Shared security package (org.karchan.security), used by BOTH the faela-web
+    and faela-game wars. Before Milestone 5 these seven classes were copy-pasted
+    into each war and had begun to drift; this jar is the single source of truth.
+
+    The three @ApplicationScoped stores (JsonWebTokenProvider,
+    KarchanRememberMeStore, TokenRevocationStore) are only discovered as CDI beans
+    inside each war because this jar ships META-INF/beans.xml — that file, not a
+    green compile, is what makes injection work at deploy time.
+  -->
+  <dependencies>
+    <!-- JWT create/parse (JsonWebTokenProvider + the Jsonb (de)serializers).
+         The jjwt runtime impl is bundled by each consuming war. -->
+    <dependency>
+      <groupId>io.jsonwebtoken</groupId>
+      <artifactId>jjwt-api</artifactId>
+      <version>${jsonwebtoken.version}</version>
+    </dependency>
+    <!-- CDI, jakarta.security, jakarta.persistence, jakarta.transaction,
+         jakarta.json.bind — all provided by the Payara runtime. -->
+    <dependency>
+      <groupId>jakarta.platform</groupId>
+      <artifactId>jakarta.jakartaee-web-api</artifactId>
+      <version>${jakartaee.version}</version>
+      <scope>provided</scope>
+    </dependency>
+    <!-- org.eclipse.microprofile.config.inject.ConfigProperty -->
+    <dependency>
+      <groupId>org.eclipse.microprofile</groupId>
+      <artifactId>microprofile</artifactId>
+      <version>${microprofile.version}</version>
+      <type>pom</type>
+      <scope>provided</scope>
+    </dependency>
+  </dependencies>
+
+</project>

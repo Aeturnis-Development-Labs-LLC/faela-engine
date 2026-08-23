@@ -1,0 +1,618 @@
+/*
+ *  Copyright (C) 2012 maartenl
+ *
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program.  If not, see <http://www.gnu.org/licenses/>.
+ */
+package mmud.rest.services;
+
+import com.google.common.annotations.VisibleForTesting;
+import jakarta.annotation.security.DeclareRoles;
+import jakarta.annotation.security.RolesAllowed;
+import jakarta.inject.Inject;
+import jakarta.persistence.EntityManager;
+import jakarta.persistence.PersistenceContext;
+import jakarta.transaction.Transactional;
+import jakarta.ws.rs.*;
+import jakarta.ws.rs.core.Context;
+import jakarta.ws.rs.core.MediaType;
+import jakarta.ws.rs.core.Response;
+import jakarta.ws.rs.core.SecurityContext;
+import mmud.database.Attributes;
+import mmud.database.entities.characters.User;
+import mmud.database.entities.game.Guild;
+import mmud.database.entities.game.Guildrank;
+import mmud.database.entities.game.GuildrankPK;
+import mmud.exceptions.MudWebException;
+import mmud.rest.webentities.PrivateGuild;
+import mmud.rest.webentities.PrivatePerson;
+import mmud.rest.webentities.PrivateRank;
+import mmud.services.GuildService;
+import mmud.services.PersonService;
+import mmud.services.PlayerAuthenticationService;
+import mmud.services.WikipageService;
+
+import java.util.*;
+import java.util.logging.Level;
+import java.util.logging.Logger;
+
+/**
+ * Takes care of the guilds. All the REST services in this bean, can be
+ * subdivided into two categories:<ul><li>persons who are a member of the guild,
+ * can view information of the guild</li>
+ * <li>guildmasters (who are also member of the guild) can change/delete/add
+ * information to the guild</li></ul>
+ * TODO: need to add different access rights.
+ *
+ * @author maartenl
+ */
+@DeclareRoles(
+  {
+    "player", "guildmaster", "guildmember"
+  })
+@RolesAllowed("player")
+@Path("/private/{name}/guild")
+@Transactional
+public class GuildRestService {
+
+  @PersistenceContext(unitName = "karchangamePU")
+  private EntityManager em;
+
+  @Inject
+  private PlayerAuthenticationService playerAuthenticationService;
+
+  @Inject
+  private PersonService personService;
+
+  @Inject
+  private GuildService guildService;
+
+  @Inject
+  private WikipageService wikipageService;
+
+  @Context
+  private SecurityContext context;
+
+  /**
+   * Returns the entity manager of JPA. This is defined in
+   * build/web/WEB-INF/classes/META-INF/persistence.xml.
+   *
+   * @return EntityManager
+   */
+  protected EntityManager getEntityManager() {
+    return em;
+  }
+
+  private static final Logger LOGGER = Logger.getLogger(GuildRestService.class.getName());
+
+  /**
+   * Get the guild of the user.
+   *
+   * @param name the name of the user
+   * @return the guild
+   */
+  @GET
+  @RolesAllowed("guildmember")
+  @Consumes(
+    {
+      MediaType.APPLICATION_JSON
+    })
+  public PrivateGuild getGuildInfo(@PathParam("name") String name) {
+    LOGGER.finer("entering getGuild");
+    Guild guild = authenticateMember(name);
+    PrivateGuild privateGuild = new PrivateGuild();
+    // The guild's page is its canonical Chronicle (wiki) page, derived from its immutable
+    // name — not a free-text external homepage. Read-only; the guildmaster edits the page
+    // itself at this URL, not the URL.
+    privateGuild.guildurl = WikipageService.guildPageUrl(guild.getName());
+    privateGuild.title = guild.getTitle();
+    privateGuild.image = guild.getImage();
+    privateGuild.name = guild.getName();
+    privateGuild.colour = guild.getColour();
+    privateGuild.logonmessage = guild.getLogonmessage();
+    if (guild.getBoss() == null) {
+      LOGGER.log(Level.INFO, "guilds: no boss found for guild {0}", guild.getName());
+    } else {
+      privateGuild.bossname = guild.getBoss().getName();
+    }
+    privateGuild.guilddescription = guild.getDescription();
+    privateGuild.creation = guild.getCreation();
+    privateGuild.guildMembers = getMembers(name);
+    privateGuild.guildRanks = getGuildRanks(name);
+    privateGuild.guildHopefuls = getGuildHopefuls(name);
+    return privateGuild;
+  }
+
+  /**
+   * Updates the guild.
+   *
+   * @param name  the name of the user
+   * @param cinfo the guild object containing the new stuff to update.
+   * @return Response.ok if everything is okay.
+   * @throws WebApplicationException UNAUTHORIZED, if the authorisation failed.
+   *                                 BAD_REQUEST if an unexpected exception crops up.
+   */
+  @PUT
+  @RolesAllowed("guildmaster")
+  @Consumes(
+    {
+      MediaType.APPLICATION_JSON
+    })
+  public Response updateGuild(@PathParam("name") String name, PrivateGuild cinfo) {
+    LOGGER.finer("entering updateGuild");
+    User person = authenticateGuildMaster(name);
+    Guild guild = person.getGuild();
+    if (cinfo.bossname == null || !cinfo.bossname.equals(person.getName())) {
+      User newGuildMaster = personService.getUser(cinfo.bossname);
+      if (newGuildMaster == null) {
+        throw new MudWebException(name, "New boss " + cinfo.bossname + " not found.", Response.Status.NOT_FOUND);
+      }
+      guild.setBoss(newGuildMaster);
+    }
+    guild.setDescription(cinfo.guilddescription);
+    // guildurl is no longer user-editable: a guild's page is its canonical Chronicle
+    // (wiki) page, derived from its name. Ignore any incoming value.
+    guild.setImage(cinfo.image);
+    guild.setLogonmessage(cinfo.logonmessage);
+    guild.setColour(cinfo.colour);
+    guild.setTitle(cinfo.title);
+    return Response.ok().build();
+  }
+
+  private User authenticateUser(String name) {
+    return playerAuthenticationService.authenticate(name, context);
+  }
+
+  private Guild authenticateMember(String name) {
+    User person = playerAuthenticationService.authenticate(name, context);
+    final Guild guild = person.getGuild();
+    if (guild == null) {
+      throw new MudWebException(name,
+        "No guild found for player",
+        "No guild found for player " + name,
+        Response.Status.NOT_FOUND);
+    }
+    return guild;
+  }
+
+  /**
+   * Creates a new guild.
+   *
+   * @param name  the name of the user
+   * @param cinfo the guild object containing the new stuff to create.
+   * @return Response.ok if everything is okay.
+   * @throws WebApplicationException UNAUTHORIZED, if the authorisation failed.
+   *                                 BAD_REQUEST if an unexpected exception crops up.
+   */
+  @POST
+  @RolesAllowed("player")
+  @Consumes(
+    {
+      MediaType.APPLICATION_JSON
+    })
+  public Response createGuild(@PathParam("name") String name, PrivateGuild cinfo) {
+    LOGGER.finer("entering createGuild");
+    User person = authenticateUser(name);
+    if (person.getGuild() != null) {
+      throw new MudWebException(name, "You are already a member of a guild and therefore cannot start a guild.", Response.Status.UNAUTHORIZED);
+    }
+    Guild guild = new Guild();
+    guild.setDescription(cinfo.guilddescription);
+    guild.setHomepage(cinfo.guildurl);
+    guild.setImage(cinfo.image);
+    guild.setLogonmessage(cinfo.logonmessage);
+    guild.setTitle(cinfo.title);
+    guild.setBoss(person);
+    guild.setName(cinfo.name);
+    guild.setActive(Boolean.TRUE);
+    guild.setColour(cinfo.colour);
+    guild.setDaysguilddeath(10);
+    guild.setMaxguilddeath(10);
+    guild.setMinguildmembers(20);
+    getEntityManager().persist(guild);
+
+    person.setGuild(guild);
+    // Give the new guild its canonical Chronicle page (idempotent; own transaction).
+    wikipageService.ensureGuildPage(guild);
+    return Response.ok().build();
+  }
+
+  /**
+   * Deletes the guild.
+   *
+   * @param name the name of the user
+   * @return Response.ok if everything is okay.
+   * @throws WebApplicationException UNAUTHORIZED, if the authorisation failed.
+   *                                 BAD_REQUEST if an unexpected exception crops up.
+   */
+  @DELETE
+  @RolesAllowed("guildmaster")
+  @Consumes(
+    {
+      MediaType.APPLICATION_JSON
+    })
+  public Response deleteGuildRest(@PathParam("name") String name) {
+    User person = authenticateGuildMaster(name);
+    guildService.deleteGuild(person);
+    return Response.ok().build();
+  }
+
+  /**
+   * Get all members of the guild of the user.
+   *
+   * @param name the name of the user
+   * @return list of guild members
+   */
+  private List<PrivatePerson> getMembers(String name) {
+    LOGGER.finer("entering getGuildMembers");
+    Guild guild = authenticateMember(name);
+    Collection<User> members = guild.getMembers();
+    List<PrivatePerson> result = new ArrayList<>();
+    for (User person : members) {
+      PrivatePerson privatePerson = new PrivatePerson();
+      privatePerson.name = person.getName();
+      if (person.getGuildrank() != null) {
+        privatePerson.guildrank = PrivateRank.createRank(person.getGuildrank());
+      }
+      result.add(privatePerson);
+    }
+    result.sort(Comparator.comparing((PrivatePerson o) -> o.name));
+    return result;
+  }
+
+  /**
+   * Get the member of the guild of the user.
+   *
+   * @param name       the name of the user
+   * @param membername the name of the guild member
+   * @return member
+   */
+  @GET
+  @Path("members/{membername}")
+  @RolesAllowed("guildmember")
+  @Produces(
+    {
+      MediaType.APPLICATION_JSON
+    })
+  public PrivatePerson getMember(@PathParam("name") String name,
+                                 @PathParam("membername") String membername) {
+    LOGGER.finer("entering getMember");
+    Guild guild = authenticateMember(name);
+    User member = guild.getMember(membername);
+    if (member == null) {
+      throw new MudWebException(name, membername + " is either not a user or not a member of this guild.", Response.Status.NOT_FOUND);
+    }
+    PrivatePerson privatePerson = new PrivatePerson();
+    privatePerson.name = member.getName();
+    if (member.getGuildrank() != null) {
+      privatePerson.guildrank = PrivateRank.createRank(member.getGuildrank());
+    }
+    return privatePerson;
+  }
+
+  /**
+   * Removes a member from the guild.
+   *
+   * @param name       the name of the user
+   * @param membername the name of the guild member to remove
+   * @return member
+   */
+  @DELETE
+  @Path("members/{membername}")
+  @RolesAllowed("guildmaster")
+  public Response deleteMember(@PathParam("name") String name,
+                               @PathParam("membername") String membername) {
+    LOGGER.finer("entering deleteMember");
+    User person = authenticateGuildMaster(name);
+    Guild guild = person.getGuild();
+    if (membername != null && membername.equals(person.getName())) {
+      throw new MudWebException(name, "Cannot remove the guildmaster of guild " + guild.getName(), Response.Status.BAD_REQUEST);
+    }
+    User member = guild.getMember(membername);
+    if (member == null) {
+      throw new MudWebException(name, membername + " is either not a user or not a member of this guild.", Response.Status.NOT_FOUND);
+    }
+    member.setGuild(null);
+    return Response.ok().build();
+  }
+
+  /**
+   * Adds a member to the guild of the user. There are some checks made:
+   * <ul><li>possible member should exist</li>
+   * <li>should be a user, not a bot</li>
+   * <li>should not be a member of a guild</li>
+   * <li>should have a guildwish corresponding to the name of the guild>/li>
+   * </ul>
+   *
+   * @param name   the name of the user
+   * @param member the member to add, really should contain only the name,
+   *               that's enough
+   * @return Response.ok if everything is okay.
+   */
+  @POST
+  @Path("members")
+  @RolesAllowed("guildmaster")
+  @Consumes(
+    {
+      MediaType.APPLICATION_JSON
+    })
+  public Response createMember(@PathParam("name") String name, PrivatePerson member) {
+    LOGGER.finer("entering createMember");
+    User person = authenticateGuildMaster(name);
+    Guild guild = person.getGuild();
+    String membername = member.name;
+    User possibleMember = personService.getUser(membername);
+    if (possibleMember == null) {
+      throw new MudWebException(name, membername + " is not a user.", Response.Status.NOT_FOUND);
+    }
+    if (possibleMember.getGuild() != null) {
+      throw new MudWebException(name, membername + " is already part of a guild.", Response.Status.NOT_FOUND);
+    }
+    if (!possibleMember.verifyAttribute(Attributes.GUILDWISH, guild.getName())) {
+      throw new MudWebException(name, membername + " has no appropriate guildwish.", Response.Status.NOT_FOUND);
+    }
+    possibleMember.setGuild(guild);
+    possibleMember.removeAttribute(Attributes.GUILDWISH);
+    return Response.ok().build();
+  }
+
+  /**
+   * Set or deletes the rank of a member of the guild of the user.
+   *
+   * @param name       the name of the user
+   * @param membername the name of the guild member, to set the guild rank for
+//   * @param member     the member object that contains the changes
+   * @return Response.ok() if everything's okay.
+   */
+  @PUT
+  @Path("members/{membername}")
+  @RolesAllowed("guildmaster")
+  @Consumes(MediaType.APPLICATION_JSON)
+  public Response updateMember(@PathParam("name") String name,
+                               @PathParam("membername") String membername, String body) {
+    LOGGER.finer("entering updateMember");
+    PrivatePerson member = PrivatePerson.fromJson(body);
+    User person = authenticateGuildMaster(name);
+    Guild guild = person.getGuild();
+    User user = guild.getMember(membername);
+    if (user == null) {
+      throw new MudWebException(name, membername + " is either not a user or not a member of this guild.", Response.Status.NOT_FOUND);
+    }
+    if (member.guildrank == null) {
+      user.setGuildrank(null);
+      LOGGER.finer("updateMember cleared rank");
+      return Response.ok().build();
+    }
+    Guildrank rank = guild.getRank(member.guildrank.guildlevel);
+    if (rank == null) {
+      throw new MudWebException(name, "Rank " + member.guildrank.guildlevel + " does not exist in this guild.", Response.Status.NOT_FOUND);
+    }
+    user.setGuildrank(rank);
+    return Response.ok().build();
+  }
+
+  /**
+   * Get the hopefuls of the guild of the user.
+   *
+   * @param name the name of the user
+   * @return list of hopefuls, i.e. people who wish to join the guild
+   */
+  private List<PrivatePerson> getGuildHopefuls(String name) {
+    LOGGER.finer("entering getGuildHopefuls");
+    Guild guild = authenticateMember(name);
+    Collection<User> hopefuls = guildService.getGuildHopefuls(guild);
+    List<PrivatePerson> result = new ArrayList<>();
+    for (User person : hopefuls) {
+      PrivatePerson privatePerson = new PrivatePerson();
+      privatePerson.name = person.getName();
+      if (person.getGuild() != null) {
+        privatePerson.guild = person.getGuild().getTitle();
+      }
+      if (person.getGuildrank() != null) {
+        privatePerson.guildrank = PrivateRank.createRank(person.getGuildrank());
+      }
+      result.add(privatePerson);
+    }
+    result.sort(Comparator.comparing(o -> o.name));
+    return result;
+  }
+
+  /**
+   * Remove a hopeful of the guild of the user.
+   *
+   * @param name        the name of the user
+   * @param hopefulname the name of the hopeful to reject
+   * @return Response.Status.ok if everything's okay.
+   */
+  @DELETE
+  @Path("hopefuls/{hopefulname}")
+  @RolesAllowed("guildmaster")
+  @Consumes(
+    {
+      MediaType.APPLICATION_JSON
+    })
+  public Response deleteGuildHopeful(@PathParam("name") String name,
+                                     @PathParam("hopefulname") String hopefulname) {
+    LOGGER.finer("entering getGuildHopefuls");
+    User person = authenticateGuildMaster(name);
+    User possibleMember = personService.getUser(hopefulname);
+    if (possibleMember == null) {
+      throw new MudWebException(name, hopefulname + " is not a user.", Response.Status.NOT_FOUND);
+    }
+    possibleMember.removeAttribute(Attributes.GUILDWISH);
+    return Response.ok().build();
+  }
+
+  /**
+   * Get the ranks of the guild of the user.
+   *
+   * @param name the name of the user
+   * @return list of ranks
+   */
+  private List<PrivateRank> getGuildRanks(String name) {
+    LOGGER.finer("entering getGuildRanks");
+    Guild guild = authenticateMember(name);
+    Guildrank[] ranks = guild.getGuildranks().toArray(new Guildrank[0]);
+    Arrays.sort(ranks, Comparator.comparing(o -> o.getGuildrankPK().getGuildlevel()));
+    List<PrivateRank> result = new ArrayList<>();
+    for (Guildrank rank : ranks) {
+      result.add(PrivateRank.createRank(rank));
+    }
+    result.sort(Comparator.comparing(o -> o.guildlevel));
+    return result;
+  }
+
+  /**
+   * Get the ranks of the guild of the user.
+   *
+   * @param name       the name of the user
+   * @param guildlevel the id of the guild rank
+   * @return list of hopefuls
+   */
+  @GET
+  @Path("ranks/{guildlevel}")
+  @RolesAllowed("guildmember")
+  @Consumes(
+    {
+      MediaType.APPLICATION_JSON
+    })
+  public PrivateRank getGuildRank(@PathParam("name") String name, @PathParam("guildlevel") Integer guildlevel) {
+    LOGGER.finer("entering getGuildRank");
+    User person = authenticateGuildMaster(name);
+    Guild guild = person.getGuild();
+
+    if (guildlevel == null) {
+      throw new MudWebException(name, "Rank was not received.", "guildlevel was null, never found.", Response.Status.NOT_FOUND);
+    }
+    Guildrank rank = guild.getRank(guildlevel);
+    if (rank == null) {
+      throw new MudWebException(name, "Rank " + guildlevel + " of guild " + guild.getName() + " not found.", Response.Status.NOT_FOUND);
+    }
+    return PrivateRank.createRank(rank);
+  }
+
+  /**
+   * Create a rank of the guild of the user.
+   *
+   * @param name the name of the user
+   * @param rank the rank to add
+   * @return Response.ok if everything is okay.
+   */
+  @POST
+  @RolesAllowed("guildmaster")
+  @Path("ranks")
+  @Consumes(
+    {
+      MediaType.APPLICATION_JSON
+    })
+  public Response createGuildRank(@PathParam("name") String name, PrivateRank rank) {
+    LOGGER.finer("entering createGuildRank");
+    User person = authenticateGuildMaster(name);
+    Guild guild = person.getGuild();
+    Guildrank newRank = new Guildrank();
+    newRank.setAcceptAccess(rank.accept_access);
+    newRank.setGuild(guild);
+    newRank.setLogonmessageAccess(rank.logonmessage_access);
+    newRank.setRejectAccess(rank.reject_access);
+    newRank.setSettingsAccess(rank.settings_access);
+    newRank.setTitle(rank.title);
+    GuildrankPK pk = new GuildrankPK();
+    pk.setGuildlevel(rank.guildlevel);
+    pk.setGuildname(guild.getName());
+    newRank.setGuildrankPK(pk);
+    getEntityManager().persist(newRank);
+
+    return Response.ok().build();
+  }
+
+  /**
+   * Update a rank of the guild of the user.
+   *
+   * @param name       the name of the user
+   * @param guildlevel the guildlevel of the rank
+   * @param rank       the rank to update
+   * @return Response.ok if everything is okay.
+   */
+  @PUT
+  @RolesAllowed("guildmaster")
+  @Path("ranks/{guildlevel}")
+  @Consumes(
+    {
+      MediaType.APPLICATION_JSON
+    })
+  public Response updateGuildRank(@PathParam("name") String name, @PathParam("guildlevel") Integer guildlevel, PrivateRank rank) {
+    LOGGER.finer("entering updateGuildRank");
+    User person = authenticateGuildMaster(name);
+    Guild guild = person.getGuild();
+
+    if (guildlevel == null) {
+      throw new MudWebException(name, "Rank was not received.", "guildlevel was null, never found.", Response.Status.NOT_FOUND);
+    }
+    Guildrank guildrank = guild.getRank(guildlevel);
+    if (guildrank == null) {
+      throw new MudWebException(name, "Rank " + guildlevel + " of guild " + guild.getName() + " not found.", Response.Status.NOT_FOUND);
+    }
+    guildrank.setAcceptAccess(rank.accept_access);
+    guildrank.setLogonmessageAccess(rank.logonmessage_access);
+    guildrank.setRejectAccess(rank.reject_access);
+    guildrank.setSettingsAccess(rank.settings_access);
+    guildrank.setTitle(rank.title);
+    return Response.ok().build();
+  }
+
+  /**
+   * Delete a rank of the guild of the user.
+   *
+   * @param name       the name of the user
+   * @param guildlevel the guildlevel of the rank
+   * @return Response.ok if everything is okay.
+   */
+  @DELETE
+  @RolesAllowed("guildmaster")
+  @Path("ranks/{guildlevel}")
+  @Consumes(
+    {
+      MediaType.APPLICATION_JSON
+    })
+  public Response deleteGuildRank(@PathParam("name") String name, @PathParam("guildlevel") Integer guildlevel) {
+    LOGGER.finer("entering deleteGuildRank");
+    User person = authenticateGuildMaster(name);
+    Guild guild = person.getGuild();
+
+    if (guildlevel == null) {
+      throw new MudWebException(name, "Rank was not received.", "guildlevel was null, never found.", Response.Status.NOT_FOUND);
+    }
+    Guildrank guildrank = guild.getRank(guildlevel);
+    if (guildrank == null) {
+      throw new MudWebException(name, "Rank " + guildlevel + " of guild " + guild.getName() + " not found.", Response.Status.NOT_FOUND);
+    }
+    getEntityManager().remove(guildrank);
+    return Response.ok().build();
+  }
+
+  @VisibleForTesting
+  protected User authenticateGuildMaster(String name) {
+    return playerAuthenticationService.authenticateGuildMaster(name, context);
+  }
+
+  @VisibleForTesting
+  public void setPlayerAuthenticationService(PlayerAuthenticationService playerAuthenticationService) {
+    this.playerAuthenticationService = playerAuthenticationService;
+  }
+
+  @VisibleForTesting
+  public void setGuildService(GuildService guildService) {
+    this.guildService = guildService;
+  }
+
+}

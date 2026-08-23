@@ -1,0 +1,8 @@
+<!DOCTYPE payara-web-app PUBLIC "-//Payara.fish//DTD Payara Server 7 Servlet 6.1//EN" "https://raw.githubusercontent.com/payara/Payara-Documentation/main-7/docs/modules/ROOT/pages/Appendix/Schemas/payara-web-app_6_1-0.dtd">
+<payara-web-app error-url="">
+  <!-- Deterministic context root for the merged player+deputy app (M8). Matches the
+       Angular base-href (/faela-app/). Kept outside the Angular build output dir (webapp,
+       which is cleaned each build) and merged into the war by the war plugin. -->
+  <context-root>/faela-app</context-root>
+  <class-loader delegate="true"/>
+</payara-web-app>

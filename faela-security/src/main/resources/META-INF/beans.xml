@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Required so this library jar is scanned for CDI beans inside each WAR that
+  depends on it. Without it the @ApplicationScoped stores (JsonWebTokenProvider,
+  FaelaRememberMeStore, TokenRevocationStore) silently stop being injected at
+  deploy time. bean-discovery-mode="all" matches both wars' own beans.xml.
+-->
+<beans version="3.0" bean-discovery-mode="all"
+       xmlns="https://jakarta.ee/xml/ns/jakartaee"
+       xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+       xsi:schemaLocation="https://jakarta.ee/xml/ns/jakartaee https://jakarta.ee/xml/ns/jakartaee/beans_3_0.xsd">
+</beans>

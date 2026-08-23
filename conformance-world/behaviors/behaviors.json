@@ -1,0 +1,10 @@
+[
+  {
+    "name": "pull-lever",
+    "apiVersion": 2,
+    "source": "pull-lever.js",
+    "commands": [
+      { "command": "pull lever" }
+    ]
+  }
+]

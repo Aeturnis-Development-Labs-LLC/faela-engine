@@ -1,0 +1,16 @@
+[
+  {
+    "key": "hall",
+    "title": "Conformance Hall",
+    "contents": "A plain hall with bare walls. A doorway leads north into the annex. This room exists only to prove the engine can load a world it has never heard of.",
+    "area": "conformance",
+    "exits": { "north": "annex" }
+  },
+  {
+    "key": "annex",
+    "title": "Conformance Annex",
+    "contents": "A small annex off the hall. The only way out is back south.",
+    "area": "conformance",
+    "exits": { "south": "hall" }
+  }
+]

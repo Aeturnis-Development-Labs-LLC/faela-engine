@@ -1,0 +1,10 @@
+/* Item-specific workspace styling. The shared workspace chrome (header / actions / tabs) lives in
+   ../admin/admin-workspace.css, pulled in via styleUrls. */
+
+/* Boolean item flags laid out as a compact wrapping row rather than a tall stack. */
+.item-flags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.5rem;
+  margin-bottom: 1rem;
+}

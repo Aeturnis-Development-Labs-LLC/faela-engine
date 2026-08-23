@@ -1,0 +1,12 @@
+[
+  {
+    "name": "Custodian",
+    "kind": "bot",
+    "room": "annex",
+    "title": "the custodian of the annex",
+    "race": "human",
+    "sex": "other",
+    "age": "old",
+    "height": "average"
+  }
+]

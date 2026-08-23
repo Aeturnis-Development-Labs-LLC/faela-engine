@@ -1,0 +1,11 @@
+/* Templates: shared workspace chrome lives in ../admin/admin-workspace.css (via styleUrls). */
+
+/* Monospaced template source so FreeMarker/HTML markup is legible. */
+.template-source {
+  font-family: var(--bs-font-monospace, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace);
+  font-size: 0.85rem;
+  tab-size: 2;
+  white-space: pre;
+  overflow-wrap: normal;
+  overflow-x: auto;
+}

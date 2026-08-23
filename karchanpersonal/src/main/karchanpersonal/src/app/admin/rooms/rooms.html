@@ -1,0 +1,233 @@
+<div class="container-fluid">
+  <div class="row row-content">
+    <!-- ============================ WORKSPACE ============================ -->
+    <div class="col-xs-12 col-xl-7 room-workspace">
+
+      <!-- Header: identity of the room being worked on -->
+      <header class="admin-workspace__header">
+        <div class="admin-workspace__title">
+          <h1 class="mb-0">
+            @if (mode() === 'create') {
+              New room
+            } @else if (mode() === 'browse') {
+              No room selected
+            } @else {
+              {{ roomModel().title || '(untitled)' }}
+            }
+          </h1>
+          @if (mode() === 'edit' && roomModel().id != null) {
+            <span class="admin-workspace__id">Room #{{ roomModel().id }}</span>
+          }
+        </div>
+        @if (mode() !== 'browse') {
+          <dl class="admin-workspace__meta">
+            <div><dt>Area</dt><dd>{{ roomModel().area || '—' }}</dd></div>
+            <div><dt>Owner</dt><dd>{{ roomModel().owner || '—' }}</dd></div>
+          </dl>
+        }
+      </header>
+
+      <!-- Action bar: explicit create vs edit states (admin UX brief §9 / §10) -->
+      <div class="admin-workspace__actions" role="group" aria-label="Room actions">
+        @switch (mode()) {
+          @case ('edit') {
+            <button type="button" class="btn btn-primary" (click)="updateItem($event)">Save Changes</button>
+            <button type="button" class="btn btn-outline-secondary" (click)="cancel($event)">Revert</button>
+            <span class="admin-workspace__spacer"></span>
+            <button type="button" class="btn btn-outline-danger" (click)="deleteItem()">Delete Room…</button>
+          }
+          @case ('create') {
+            <button type="button" class="btn btn-primary" (click)="createItem($event)">Create Room</button>
+            <button type="button" class="btn btn-outline-secondary" (click)="cancel($event)">Cancel</button>
+          }
+          @default {
+            <p class="text-muted mb-0">Select a room from the list, or start a new one with <strong>+ New Room</strong>.</p>
+          }
+        }
+      </div>
+
+      @if (mode() !== 'browse') {
+        <!-- Tabs: contextual organisation of everything a room gathers -->
+        <nav class="nav nav-tabs admin-workspace__tabs" aria-label="Room sections">
+          <button type="button" class="nav-link" [class.active]="tab() === 'overview'"
+                  (click)="tab.set('overview')">Overview</button>
+          <button type="button" class="nav-link" [class.active]="tab() === 'connections'"
+                  (click)="tab.set('connections')">Connections</button>
+          <button type="button" class="nav-link" [class.active]="tab() === 'contents'"
+                  (click)="tab.set('contents')">Contents</button>
+          <button type="button" class="nav-link" [class.active]="tab() === 'behavior'"
+                  (click)="tab.set('behavior')">Behavior</button>
+          <button type="button" class="nav-link" [class.active]="tab() === 'state'"
+                  (click)="tab.set('state')">State</button>
+        </nav>
+      }
+
+      <!-- Field panes live inside the form; grid/sub panes live outside it (no nested forms).
+           Every pane stays mounted and is hidden by tab so the required ItemSub / AttributesSub
+           view-children always resolve when a room loads. -->
+      <div class="admin-workspace__body" [hidden]="mode() === 'browse'">
+        <form novalidate>
+          <!-- OVERVIEW -->
+          <section [hidden]="tab() !== 'overview'" aria-label="Overview">
+            @if (mode() === 'create') {
+              <fieldset class="form-group">
+                <label for="new-room-id">Room id</label>
+                <input type="number" class="form-control" id="new-room-id" [formField]="form.id">
+                <small class="form-text text-muted">Leave blank to auto-assign the next free id.</small>
+              </fieldset>
+            }
+            <fieldset class="form-group">
+              <label for="title">Title</label>
+              <input type="text" class="form-control" id="title" [formField]="form.title">
+            </fieldset>
+            <div class="form-row">
+              <div class="col">
+                <fieldset class="form-group">
+                  <label for="area">Area</label>
+                  <input type="text" class="form-control" id="area" [formField]="form.area">
+                </fieldset>
+              </div>
+              <div class="col">
+                <fieldset class="form-group">
+                  <label for="owner">Owner</label>
+                  <input type="text" class="form-control" id="owner" [formField]="form.owner">
+                </fieldset>
+              </div>
+            </div>
+            <fieldset class="form-group">
+              <label for="picture">Picture</label>
+              <input type="text" class="form-control" id="picture" [formField]="form.picture">
+              <small id="picture_info" class="form-text text-muted">Only valid urls please. For example:
+                'https://www.pictures.org/gif/web.gif' or '/images/player/Karn/well.png'.</small>
+            </fieldset>
+            <fieldset class="form-group">
+              <label for="contents">Description</label>
+              <textarea class="form-control" id="contents" rows="13" [formField]="form.contents"></textarea>
+              <small id="contents_info" class="form-text text-muted">First letter will automatically be turned into
+                a calligraphic picture.</small>
+            </fieldset>
+            <div class="card">
+              <div class="card-header">Rendered description</div>
+              <div class="card-text p-2" [innerHTML]="roomModel().contents"></div>
+            </div>
+          </section>
+
+          <!-- CONNECTIONS: named exits with neighbour titles + Open, not six bare id fields.
+               Bindings are written out per direction (rather than looped over captured Field
+               objects) so each input is unambiguously two-way bound and edits always persist. -->
+          <section [hidden]="tab() !== 'connections'" aria-label="Connections">
+            <p class="text-muted">Each exit is the id of the room it leads to. Open a neighbour to edit it.</p>
+            <div class="room-exit">
+              <label class="room-exit__dir" for="exit-north">North</label>
+              <input type="number" class="form-control room-exit__id" id="exit-north" [formField]="form.north">
+              @if (roomModel().north != null) {
+                <span class="room-exit__title">{{ neighbourTitle(roomModel().north) || '(unknown room)' }}</span>
+                <button type="button" class="btn btn-sm btn-outline-secondary" (click)="open(roomModel().north)">Open</button>
+              } @else {
+                <span class="room-exit__title text-muted">— no exit —</span>
+              }
+            </div>
+            <div class="room-exit">
+              <label class="room-exit__dir" for="exit-south">South</label>
+              <input type="number" class="form-control room-exit__id" id="exit-south" [formField]="form.south">
+              @if (roomModel().south != null) {
+                <span class="room-exit__title">{{ neighbourTitle(roomModel().south) || '(unknown room)' }}</span>
+                <button type="button" class="btn btn-sm btn-outline-secondary" (click)="open(roomModel().south)">Open</button>
+              } @else {
+                <span class="room-exit__title text-muted">— no exit —</span>
+              }
+            </div>
+            <div class="room-exit">
+              <label class="room-exit__dir" for="exit-east">East</label>
+              <input type="number" class="form-control room-exit__id" id="exit-east" [formField]="form.east">
+              @if (roomModel().east != null) {
+                <span class="room-exit__title">{{ neighbourTitle(roomModel().east) || '(unknown room)' }}</span>
+                <button type="button" class="btn btn-sm btn-outline-secondary" (click)="open(roomModel().east)">Open</button>
+              } @else {
+                <span class="room-exit__title text-muted">— no exit —</span>
+              }
+            </div>
+            <div class="room-exit">
+              <label class="room-exit__dir" for="exit-west">West</label>
+              <input type="number" class="form-control room-exit__id" id="exit-west" [formField]="form.west">
+              @if (roomModel().west != null) {
+                <span class="room-exit__title">{{ neighbourTitle(roomModel().west) || '(unknown room)' }}</span>
+                <button type="button" class="btn btn-sm btn-outline-secondary" (click)="open(roomModel().west)">Open</button>
+              } @else {
+                <span class="room-exit__title text-muted">— no exit —</span>
+              }
+            </div>
+            <div class="room-exit">
+              <label class="room-exit__dir" for="exit-up">Up</label>
+              <input type="number" class="form-control room-exit__id" id="exit-up" [formField]="form.up">
+              @if (roomModel().up != null) {
+                <span class="room-exit__title">{{ neighbourTitle(roomModel().up) || '(unknown room)' }}</span>
+                <button type="button" class="btn btn-sm btn-outline-secondary" (click)="open(roomModel().up)">Open</button>
+              } @else {
+                <span class="room-exit__title text-muted">— no exit —</span>
+              }
+            </div>
+            <div class="room-exit">
+              <label class="room-exit__dir" for="exit-down">Down</label>
+              <input type="number" class="form-control room-exit__id" id="exit-down" [formField]="form.down">
+              @if (roomModel().down != null) {
+                <span class="room-exit__title">{{ neighbourTitle(roomModel().down) || '(unknown room)' }}</span>
+                <button type="button" class="btn btn-sm btn-outline-secondary" (click)="open(roomModel().down)">Open</button>
+              } @else {
+                <span class="room-exit__title text-muted">— no exit —</span>
+              }
+            </div>
+          </section>
+        </form>
+
+        <!-- CONTENTS: characters + items in this room -->
+        <section [hidden]="tab() !== 'contents'" aria-label="Contents">
+          <h2>Characters</h2>
+          <ag-grid-angular
+            style="width: 100%; height: 220px;"
+            [rowData]="characters()"
+            [columnDefs]="colDefsCharacters"
+            [theme]="themeBalham"
+            [rowSelection]="rowSelection"
+          />
+          <app-item-sub [mudType]="AdminMudType.ROOM"></app-item-sub>
+        </section>
+
+        <!-- BEHAVIOR: commands bound to this room -->
+        <section [hidden]="tab() !== 'behavior'" aria-label="Behavior">
+          <h2>Commands</h2>
+          <ag-grid-angular
+            style="width: 100%; height: 220px;"
+            [rowData]="commands()"
+            [columnDefs]="colDefsCommands"
+            [theme]="themeBalham"
+            [rowSelection]="rowSelection"
+          />
+        </section>
+
+        <!-- STATE: attributes on this room -->
+        <section [hidden]="tab() !== 'state'" aria-label="State">
+          <h2>Attributes</h2>
+          <app-attributes-sub [mudType]="AdminMudType.ROOM"></app-attributes-sub>
+        </section>
+      </div>
+    </div>
+
+    <!-- ============================ BROWSER ============================ -->
+    <div class="col-xs-12 col-xl-5">
+      <div class="admin-browser__actions">
+        <button type="button" class="btn btn-primary" (click)="newRecord()">+ New Room</button>
+        <button type="button" class="btn btn-outline-secondary" (click)="refresh()">Refresh</button>
+      </div>
+      <ag-grid-angular
+        style="width: 100%; height: 640px;"
+        [rowData]="rowData"
+        [columnDefs]="colDefs"
+        (gridReady)="onGridReady($event)"
+        [theme]="themeBalham"
+        (selectionChanged)="onSelectionChanged($event)"
+        [rowSelection]="rowSelection"
+      />
+    </div>
+  </div>
+</div>

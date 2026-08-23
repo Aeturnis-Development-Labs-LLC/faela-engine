@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Faela</title>
+  <base href="/">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" type="image/x-icon" href="favicon.ico">
+  <!-- Set the Faela theme from the preference cookie before Angular boots, so the
+       lantern-lit dark mode never flashes light first (ThemeService keeps it synced). -->
+  <script>
+    try {
+      var dark = document.cookie.split('; ').some(function (c) { return c.indexOf('faeladarkmode=') === 0; });
+      document.documentElement.setAttribute('data-bs-theme', dark ? 'dark' : 'light');
+    } catch (e) {}
+  </script>
+</head>
+<body>
+  <app-root></app-root>
+</body>
+</html>

@@ -1,0 +1,86 @@
+<div class="container-fluid">
+  <div class="row row-content">
+    <!-- ============================ WORKSPACE ============================ -->
+    <div class="col-xs-12 col-xl-7 admin-workspace">
+
+      <header class="admin-workspace__header">
+        <div class="admin-workspace__title">
+          <h1 class="mb-0">
+            @if (mode() === 'create') {
+              New world-state entry
+            } @else if (mode() === 'browse') {
+              No entry selected
+            } @else {
+              {{ worldattributeModel().name || '(unnamed)' }}
+            }
+          </h1>
+        </div>
+        @if (mode() !== 'browse') {
+          <dl class="admin-workspace__meta">
+            <div><dt>Type</dt><dd>{{ worldattributeModel().type || '—' }}</dd></div>
+            <div><dt>Owner</dt><dd>{{ worldattributeModel().owner || '—' }}</dd></div>
+          </dl>
+        }
+      </header>
+
+      <div class="admin-workspace__actions" role="group" aria-label="World state actions">
+        @switch (mode()) {
+          @case ('edit') {
+            <button type="button" class="btn btn-primary" (click)="updateItem($event)">Save Changes</button>
+            <button type="button" class="btn btn-outline-secondary" (click)="cancel($event)">Revert</button>
+            <span class="admin-workspace__spacer"></span>
+            <button type="button" class="btn btn-outline-danger" (click)="deleteItem()">Delete Entry…</button>
+          }
+          @case ('create') {
+            <button type="button" class="btn btn-primary" (click)="createItem($event)">Create Entry</button>
+            <button type="button" class="btn btn-outline-secondary" (click)="cancel($event)">Cancel</button>
+          }
+          @default {
+            <p class="text-muted mb-0">Select a world-state entry from the list, or start a new one with <strong>+ New Entry</strong>.</p>
+          }
+        }
+      </div>
+
+      <div class="admin-workspace__body" [hidden]="mode() === 'browse'">
+        <form novalidate>
+          @if (mode() === 'create') {
+            <fieldset class="form-group">
+              <label for="name">Name</label>
+              <input type="text" class="form-control" id="name" [formField]="form.name">
+              <small class="form-text text-muted">The entry's unique name — it identifies the entry and cannot be changed later.</small>
+            </fieldset>
+          }
+          <fieldset class="form-group">
+            <label for="type">Type</label>
+            <input type="text" class="form-control" id="type" [formField]="form.type">
+          </fieldset>
+          <fieldset class="form-group">
+            <label for="contents">Contents</label>
+            <textarea class="form-control" id="contents" rows="8" [formField]="form.contents"></textarea>
+          </fieldset>
+          <fieldset class="form-group">
+            <label for="owner">Owner</label>
+            <input type="text" class="form-control" id="owner" [formField]="form.owner">
+          </fieldset>
+        </form>
+      </div>
+    </div>
+
+    <!-- ============================ BROWSER ============================ -->
+    <div class="col-xs-12 col-xl-5">
+      <div class="admin-browser__actions">
+        <button type="button" class="btn btn-primary" (click)="newRecord()">+ New Entry</button>
+        <button type="button" class="btn btn-outline-secondary" (click)="refresh()">Refresh</button>
+      </div>
+      <ag-grid-angular
+        style="width: 100%; height: 640px;"
+        [rowData]="rowData"
+        [columnDefs]="colDefs"
+        (gridReady)="onGridReady($event)"
+        [theme]="themeBalham"
+        (selectionChanged)="onSelectionChanged($event)"
+        [rowSelection]="rowSelection"
+      />
+    </div>
+  </div>
+</div>

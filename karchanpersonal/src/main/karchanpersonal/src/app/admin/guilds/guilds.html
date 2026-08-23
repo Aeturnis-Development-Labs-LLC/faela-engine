@@ -1,0 +1,146 @@
+<div class="container-fluid">
+  <div class="row row-content">
+    <!-- ============================ WORKSPACE ============================ -->
+    <div class="col-xs-12 col-xl-7 admin-workspace">
+
+      <header class="admin-workspace__header">
+        <div class="admin-workspace__title">
+          <h1 class="mb-0">
+            @if (mode() === 'create') {
+              New guild
+            } @else if (mode() === 'browse') {
+              No guild selected
+            } @else {
+              {{ guildModel().title || guildModel().name || '(unnamed)' }}
+            }
+          </h1>
+          @if (mode() === 'edit' && guildModel().name) {
+            <span class="admin-workspace__id">{{ guildModel().name }}</span>
+          }
+        </div>
+        @if (mode() !== 'browse') {
+          <dl class="admin-workspace__meta">
+            <div><dt>Guildmaster</dt><dd>{{ guildModel().bossname || '—' }}</dd></div>
+            <div><dt>Owner</dt><dd>{{ guildModel().owner || '—' }}</dd></div>
+          </dl>
+        }
+      </header>
+
+      <div class="admin-workspace__actions" role="group" aria-label="Guild actions">
+        @switch (mode()) {
+          @case ('edit') {
+            <button type="button" class="btn btn-primary" (click)="updateItem($event)">Save Changes</button>
+            <button type="button" class="btn btn-outline-secondary" (click)="cancel($event)">Revert</button>
+            <span class="admin-workspace__spacer"></span>
+            <button type="button" class="btn btn-outline-danger" (click)="deleteItem()">Delete Guild…</button>
+          }
+          @case ('create') {
+            <button type="button" class="btn btn-primary" (click)="createItem($event)">Create Guild</button>
+            <button type="button" class="btn btn-outline-secondary" (click)="cancel($event)">Cancel</button>
+          }
+          @default {
+            <p class="text-muted mb-0">Select a guild from the list, or start a new one with <strong>+ New Guild</strong>.</p>
+          }
+        }
+      </div>
+
+      @if (mode() !== 'browse') {
+        <nav class="nav nav-tabs admin-workspace__tabs" aria-label="Guild sections">
+          <button type="button" class="nav-link" [class.active]="tab() === 'overview'" (click)="tab.set('overview')">Overview</button>
+          <button type="button" class="nav-link" [class.active]="tab() === 'description'" (click)="tab.set('description')">Description</button>
+          <button type="button" class="nav-link" [class.active]="tab() === 'members'" (click)="tab.set('members')">Members</button>
+        </nav>
+      }
+
+      <div class="admin-workspace__body" [hidden]="mode() === 'browse'">
+        <form novalidate>
+          <!-- OVERVIEW -->
+          <section [hidden]="tab() !== 'overview'" aria-label="Overview">
+            @if (mode() === 'create') {
+              <fieldset class="form-group">
+                <label for="name">Guild name</label>
+                <input type="text" class="form-control" id="name" [formField]="form.name">
+                <small class="form-text text-muted">The guild's unique name — it identifies the guild and cannot be changed later.</small>
+              </fieldset>
+            }
+            <fieldset class="form-group">
+              <label for="title">Title</label>
+              <input type="text" class="form-control" id="title" [formField]="form.title">
+            </fieldset>
+            <fieldset class="form-group">
+              <label for="bossname">Guildmaster
+                @if (guildModel().bossname) {
+                  <a class="ms-2" [routerLink]="[charactersRoute, guildModel().bossname]">Open</a>
+                }
+              </label>
+              <input type="text" class="form-control" id="bossname" [formField]="form.bossname">
+            </fieldset>
+            <fieldset class="form-group">
+              <label for="owner">Owner</label>
+              <input type="text" class="form-control" id="owner" [formField]="form.owner">
+            </fieldset>
+            <div class="row">
+              <div class="col">
+                <fieldset class="form-group">
+                  <label for="colour">Colour</label>
+                  <input type="text" class="form-control" id="colour" [formField]="form.colour">
+                </fieldset>
+              </div>
+              <div class="col">
+                <fieldset class="form-group">
+                  <label for="imageurl">Image url</label>
+                  <input type="text" class="form-control" id="imageurl" [formField]="form.imageurl">
+                </fieldset>
+              </div>
+            </div>
+            <fieldset class="form-group">
+              <label for="guildurl">Url</label>
+              <input type="text" class="form-control" id="guildurl" [formField]="form.guildurl">
+            </fieldset>
+          </section>
+
+          <!-- DESCRIPTION -->
+          <section [hidden]="tab() !== 'description'" aria-label="Description">
+            <fieldset class="form-group">
+              <label for="guilddescription">Description</label>
+              <textarea class="form-control" id="guilddescription" rows="12" [formField]="form.guilddescription"></textarea>
+            </fieldset>
+            <fieldset class="form-group">
+              <label for="logonmessage">Logon message</label>
+              <textarea class="form-control" id="logonmessage" rows="8" [formField]="form.logonmessage"></textarea>
+            </fieldset>
+          </section>
+        </form>
+
+        <!-- MEMBERS -->
+        <section [hidden]="tab() !== 'members'" aria-label="Members">
+          <h2>Guildmembers</h2>
+          <ag-grid-angular
+            style="width: 100%; height: 320px;"
+            [rowData]="guildmembers()"
+            [columnDefs]="guildmembersColDef"
+            [theme]="themeBalham"
+            [rowSelection]="rowSelection"
+          />
+        </section>
+      </div>
+    </div>
+
+    <!-- ============================ BROWSER ============================ -->
+    <div class="col-xs-12 col-xl-5">
+      <div class="admin-browser__actions">
+        <button type="button" class="btn btn-primary" (click)="newRecord()">+ New Guild</button>
+        <button type="button" class="btn btn-outline-secondary" (click)="refresh()">Refresh</button>
+      </div>
+      <ag-grid-angular
+        style="width: 100%; height: 640px;"
+        [rowData]="rowData"
+        [columnDefs]="colDefs"
+        (gridReady)="onGridReady($event)"
+        [theme]="themeBalham"
+        (selectionChanged)="onSelectionChanged($event)"
+        [rowSelection]="rowSelection"
+      />
+    </div>
+  </div>
+</div>

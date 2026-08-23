@@ -1,0 +1,10 @@
+# KNOWN Tier-W RESIDUE inside the MONITORED presentation artifact (faela-web.war) — coupling ledger #4.
+# This is NOT an exemption to Invariant 8a: 8a (engine purity) is claimed only for the pure engine artifacts,
+# where nothing is tolerated. tools/inv8a/prove.sh reports marker hits in files listed here as known residue.
+# A hit anywhere else — or in a pure engine artifact, listed or not — is an unexpected leak and fails.
+# Format: <war name>:<path inside the war>, shell glob. Nested jars are unpacked to <jar>.unpacked/.
+#
+# EMPTY since M11 Track A2 (2026-08-21): the book prose, chapter metadata, menu labels, the book's client
+# script and the theme CSS/brand/fonts moved out of the war into the site presentation mount (site/). The
+# monitored artifact is expected to stay at zero; the list exists so any regression has to be written down here
+# to pass — and THIS LIST MAY ONLY SHRINK (it cannot shrink further).

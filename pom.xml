@@ -1,0 +1,187 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+  xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+  <modelVersion>4.0.0</modelVersion>
+
+  <groupId>dev.faela</groupId>
+  <artifactId>faela-parent</artifactId>
+  <version>${revision}</version>
+  <packaging>pom</packaging>
+
+  <name>faela-parent</name>
+  <url>https://github.com/Aeturnis-Development-Labs-LLC/faela-engine</url>
+  <organization>
+    <name>Aeturnis Development Labs, LLC</name>
+  </organization>
+  <licenses>
+    <license>
+      <name>GPL-3.0-or-later</name>
+      <url>https://www.gnu.org/licenses/gpl-3.0.html</url>
+      <distribution>repo</distribution>
+    </license>
+  </licenses>
+
+  <properties>
+    <!-- Single source of truth for the project version. A release is a one-line
+         change here (see CHANGELOG.md for the CalVer scheme). ${revision} is a
+         Maven "CI-friendly" property resolved by the flatten-maven-plugin below. -->
+    <revision>2026.8.0</revision>
+    <karchan.version>${revision}</karchan.version>
+    <maven.compiler.release>25</maven.compiler.release>
+    <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+    <project.encoding>UTF-8</project.encoding>
+    <jakartaee.version>11.0.0</jakartaee.version>
+    <!-- XmlRootElement and all that stuff -->
+    <!-- I should really get rid of it. -->
+    <jakarta-xml-bind.version>4.0.5</jakarta-xml-bind.version>
+    <microprofile.version>6.0</microprofile.version>
+    <jsonwebtoken.version>0.13.0</jsonwebtoken.version>
+    <freemarker.version>2.3.34</freemarker.version>
+    <freemarkerjavatime.version>3.0.3</freemarkerjavatime.version>
+    <bliki.version>3.1.0</bliki.version>
+    <owasp-java-html-sanitizer.version>20260313.1</owasp-java-html-sanitizer.version>
+    <assertj.version>3.27.7</assertj.version>
+    <testng.version>7.12.0</testng.version>
+    <commons-lang3.version>3.20.0</commons-lang3.version>
+    <guava.version>33.6.0-jre</guava.version>
+    <!-- used for EclipseLink extentions, for example Customizer/QueryHints -->
+    <eclipselink.version>5.0.0</eclipselink.version>
+    <findbugs.version>3.0.2</findbugs.version>
+
+    <!-- for testing -->
+    <jasson.version>3.0.4</jasson.version>
+    <mockito.version>5.23.0</mockito.version>
+    <graaljs.version>25.0.3</graaljs.version>
+  </properties>
+
+  <build>
+    <pluginManagement><!-- lock down plugins versions to avoid using Maven defaults (may be moved to parent pom) -->
+      <plugins>
+        <!-- clean lifecycle, see https://maven.apache.org/ref/current/maven-core/lifecycles.html#clean_Lifecycle -->
+        <plugin>
+          <artifactId>maven-clean-plugin</artifactId>
+          <version>3.1.0</version>
+        </plugin>
+        <!-- default lifecycle, jar packaging: see https://maven.apache.org/ref/current/maven-core/default-bindings.html#Plugin_bindings_for_jar_packaging -->
+        <plugin>
+          <artifactId>maven-resources-plugin</artifactId>
+          <version>3.0.2</version>
+        </plugin>
+        <plugin>
+          <artifactId>maven-compiler-plugin</artifactId>
+          <version>3.8.1</version>
+          <configuration>
+            <release>25</release>
+          </configuration>
+        </plugin>
+        <plugin>
+          <artifactId>maven-surefire-plugin</artifactId>
+          <version>2.22.1</version>
+        </plugin>
+        <plugin>
+          <artifactId>maven-jar-plugin</artifactId>
+          <version>3.0.2</version>
+        </plugin>
+        <!-- war packaging, see https://maven.apache.org/ref/current/maven-core/default-bindings.html#Plugin_bindings_for_war_packaging -->
+        <plugin>
+          <artifactId>maven-war-plugin</artifactId>
+          <version>3.2.3</version>
+        </plugin>
+        <plugin>
+          <artifactId>maven-install-plugin</artifactId>
+          <version>2.5.2</version>
+        </plugin>
+        <plugin>
+          <artifactId>maven-deploy-plugin</artifactId>
+          <version>2.8.2</version>
+        </plugin>
+        <!-- site lifecycle, see https://maven.apache.org/ref/current/maven-core/lifecycles.html#site_Lifecycle -->
+        <plugin>
+          <artifactId>maven-site-plugin</artifactId>
+          <version>3.7.1</version>
+        </plugin>
+        <plugin>
+          <artifactId>maven-project-info-reports-plugin</artifactId>
+          <version>3.0.0</version>
+        </plugin>
+        <plugin>
+          <groupId>org.apache.maven.plugins</groupId>
+          <artifactId>maven-javadoc-plugin</artifactId>
+          <version>3.6.0</version>
+          <configuration>
+              <taglet>org.taglet.plantuml.PlantumlTaglet</taglet>
+              <!-- <tagletpath>/path/to/taglet.jar</tagletpath> -->
+              <tagletArtifact>
+                <groupId>org.taglet.plantuml</groupId>
+                <artifactId>plantumltaglet</artifactId>
+                <version>1.1</version>
+              </tagletArtifact>
+              <!--                Configuration below should be removed, once the generation of
+                              JavaDFoc files no longer generates a failed build.-->
+              <source>25</source>
+              <doclint>none</doclint>
+              <additionalOptions>-Xdoclint:none</additionalOptions>
+              <additionalJOption>-Xdoclint:none</additionalJOption>
+            <!-- Default configuration for all reports -->
+            <noqualifier>all</noqualifier>
+            <destDir>javadoc</destDir>
+          </configuration>
+          <executions>
+            <execution>
+              <id>aggregate</id>
+              <goals>
+                <goal>aggregate</goal>
+              </goals>
+              <configuration>
+                <!-- Specific configuration for the aggregate report -->
+                <reportOutputDirectory>${user.dir}/documents</reportOutputDirectory>
+                <destDir>javadoc</destDir>
+              </configuration>
+            </execution>
+          </executions>
+        </plugin>
+      </plugins>
+    </pluginManagement>
+    <plugins>
+      <!-- Resolves the ${revision} CI-friendly version into the installed/
+           deployed poms (flattenMode=resolveCiFriendliesOnly leaves the rest of
+           each pom untouched). Inherited by every module. -->
+      <plugin>
+        <groupId>org.codehaus.mojo</groupId>
+        <artifactId>flatten-maven-plugin</artifactId>
+        <version>1.7.0</version>
+        <configuration>
+          <updatePomFile>true</updatePomFile>
+          <flattenMode>resolveCiFriendliesOnly</flattenMode>
+        </configuration>
+        <executions>
+          <execution>
+            <id>flatten</id>
+            <phase>process-resources</phase>
+            <goals>
+              <goal>flatten</goal>
+            </goals>
+          </execution>
+          <execution>
+            <id>flatten.clean</id>
+            <phase>clean</phase>
+            <goals>
+              <goal>clean</goal>
+            </goals>
+          </execution>
+        </executions>
+      </plugin>
+    </plugins>
+  </build>
+  <modules>
+    <!-- other modules are not included here, as they are not that often packaged -->
+    <module>karchan</module>
+    <module>karchangame</module>
+    <module>karchanentities</module>
+    <module>faela-security</module>
+<!-- these are usually not included
+-->
+    <module>karchanpersonal</module>
+  </modules>
+</project>

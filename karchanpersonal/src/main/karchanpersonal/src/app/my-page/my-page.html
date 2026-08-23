@@ -1,0 +1,51 @@
+<div class="container faela-surface-page">
+  <header class="faela-page-head">
+    <p class="faela-label">The Registries</p>
+    <h1 class="faela-display">My Codex</h1>
+  </header>
+  <div class="faela-rule"></div>
+
+  @if (notFound()) {
+    <p class="faela-prose">Your Codex in the Registries has not been written yet. Enter the game once and it
+      will be waiting for you here.</p>
+  } @else if (wikipage(); as wp) {
+    @if (!editing()) {
+      <!-- Read view: the Codex as it appears in the public Registries. -->
+      <div class="my-page-toolbar">
+        <a class="btn btn-outline-secondary btn-sm" [href]="publicUrl()" target="_blank" rel="noopener">
+          View in the Registries</a>
+        <button type="button" class="btn btn-primary btn-sm" (click)="startEdit()">Edit</button>
+      </div>
+      <article class="faela-prose my-page-body" [innerHTML]="renderedHtml()"></article>
+      <p class="my-page-meta">Last kept {{ wp.modifiedDate | date:'medium' }}.</p>
+    } @else {
+      <!-- Edit: content + summary only. The page is yours; structural fields stay hidden. -->
+      <div class="my-page-edit">
+        <fieldset class="form-group">
+          <label for="content" class="form-label">Your account</label>
+          <textarea id="content" class="form-control" rows="16"
+                    [ngModel]="editContent()" (ngModelChange)="editContent.set($event)"></textarea>
+          <small class="form-text text-muted">You can use simple wiki formatting. This is what others
+            read when they find your name in the Registries.</small>
+        </fieldset>
+        <fieldset class="form-group">
+          <label for="summary" class="form-label">Summary <span class="text-muted">(optional)</span></label>
+          <textarea id="summary" class="form-control" rows="3"
+                    [ngModel]="editSummary()" (ngModelChange)="editSummary.set($event)"></textarea>
+        </fieldset>
+
+        <div class="my-page-toolbar">
+          <button type="button" class="btn btn-outline-secondary btn-sm" (click)="preview()">Preview</button>
+          <button type="button" class="btn btn-primary btn-sm" (click)="save()">Save</button>
+          <button type="button" class="btn btn-outline-secondary btn-sm" (click)="cancel()">Cancel</button>
+        </div>
+
+        @if (previewHtml() !== '') {
+          <div class="faela-rule"></div>
+          <p class="faela-label">Preview</p>
+          <article class="faela-prose my-page-body" [innerHTML]="previewHtml()"></article>
+        }
+      </div>
+    }
+  }
+</div>
