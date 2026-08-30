@@ -37,7 +37,7 @@
     <jakarta-xml-bind.version>4.0.5</jakarta-xml-bind.version>
     <microprofile.version>6.0</microprofile.version>
     <jsonwebtoken.version>0.13.0</jsonwebtoken.version>
-    <freemarker.version>2.3.34</freemarker.version>
+    <freemarker.version>2.3.35</freemarker.version>
     <freemarkerjavatime.version>3.0.3</freemarkerjavatime.version>
     <bliki.version>3.1.0</bliki.version>
     <owasp-java-html-sanitizer.version>20260313.1</owasp-java-html-sanitizer.version>
